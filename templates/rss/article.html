@@ -4,62 +4,42 @@
 {% block title %}{{ page_title }} · Nexus{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/rss.css' %}?v=20260930d">
+<link rel="stylesheet" href="{% static 'css/feed.css' %}?v=20261129a">
 {% endblock %}
 
 {% block content %}
-<div class="page-shell">
-    <header class="page-header feed-header nx-enter">
-        <p class="page-kicker">Feed</p>
-        <h1><a class="feed-home-link" href="{% url 'rss:today' %}">资讯</a></h1>
-        <div class="page-rule"></div>
-    </header>
+<div class="fd-shell fd-reader" id="fd-reader" data-id="{{ item.id }}">
+    <a class="fd-back" href="{% if brief_date %}{% url 'rss:brief_day' brief_date %}{% else %}{% url 'rss:today' %}{% endif %}">← 返回日报</a>
 
-    <article class="feed-article nx-enter nx-delay-2" id="feed-article-item" data-id="{{ item.id }}">
-        <div class="feed-card-meta mb-3">
-            <span class="nx-icon" aria-hidden="true">{{ item.icon }}</span>
-            <span class="nx-chip feed-chip-src">{{ item.source }}</span>
-            <span class="nx-chip feed-chip-muted">{{ item.domain }}</span>
-            <span class="feed-time">{{ item.published_at|truncatechars:16 }}</span>
-            <span class="feed-score">{{ item.score }}</span>
-        </div>
+    <h1 class="fd-rtitle">{{ item.title }}</h1>
 
-        <h2 class="feed-article-title">{{ item.title }}</h2>
+    <div class="fd-rmeta">
+        <span class="fd-src">{{ item.source }}</span>
+        {% if item.published_label %}<span>{{ item.published_label }}</span>{% endif %}
+        {% if item.read_min %}<span>约 {{ item.read_min }} 分钟</span>{% endif %}
+    </div>
 
-        {% if item.reason %}
-        <p class="feed-article-reason">{{ item.reason }}</p>
+    {% if item.reason %}<p class="fd-rnote">{{ item.reason }}</p>{% endif %}
+
+    <a class="fd-origin" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a>
+
+    {% if item.body %}
+    <article class="fd-prose">{{ item.body|render_body }}</article>
+    {% else %}
+    <p class="fd-empty">这一条没有抓到正文，点上面「阅读原文」看原始页面。</p>
+    {% endif %}
+
+    <nav class="fd-adj" aria-label="上下条">
+        {% if prev %}
+        <a class="fd-adj-prev" href="{% url 'rss:article' prev.id %}"><span>← 上一条</span><b>{{ prev.title }}</b></a>
         {% endif %}
-
-        <div class="feed-article-actions">
-            <a class="view-all" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">原文链接 ↗</a>
-            <a class="view-all" href="{% url 'rss:today' %}">返回日报</a>
-        </div>
-
-        <div class="nx-card mt-5">
-            <div class="prose feed-article-body">
-                {{ item.body|render_body }}
-            </div>
-        </div>
-
-        {% if not using_live %}
-        <p class="feed-article-foot">正文为占位数据（接 hub 后为全文）</p>
+        {% if next %}
+        <a class="fd-adj-next" href="{% url 'rss:article' next.id %}"><span>下一条 →</span><b>{{ next.title }}</b></a>
         {% endif %}
-    </article>
+    </nav>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-(function () {
-    var key = 'nexus_rss_read';
-    var el = document.getElementById('feed-article-item');
-    var id = el ? el.getAttribute('data-id') : '';
-    if (!id) return;
-    try {
-        var map = JSON.parse(sessionStorage.getItem(key) || '{}');
-        map[id] = new Date().toISOString();
-        sessionStorage.setItem(key, JSON.stringify(map));
-    } catch (e) {}
-})();
-</script>
+<script src="{% static 'js/feed.js' %}?v=20261129a"></script>
 {% endblock %}

@@ -1,0 +1,13 @@
+<nav class="fd-briefnav" aria-label="日报翻页">
+    {% if neighbors.prev %}
+    <a href="{% url 'rss:brief_day' neighbors.prev %}">← 前一天</a>
+    {% else %}
+    <a aria-disabled="true">← 前一天</a>
+    {% endif %}
+    <a href="{% url 'rss:brief' %}">全部日报</a>
+    {% if neighbors.next %}
+    <a href="{% url 'rss:brief_day' neighbors.next %}">后一天 →</a>
+    {% else %}
+    <a aria-disabled="true">后一天 →</a>
+    {% endif %}
+</nav>

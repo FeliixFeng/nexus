@@ -73,10 +73,11 @@ lunar 上 RSS 服务（**上游 Phase 1 已定稿 `0.4.1`，先只更文档、�
 | 状态 | `/status/` | `nexus_core/status.html` |
 | 其他 | `/other/` | `nexus_core/other.html` |
 
-资讯（Feed）：首页 `/rss/` 即**日报时间流**；子路由 `/rss/brief/` 日报索引 · `/rss/brief/<day>/` 日报详情 · `/rss/article/<id>/` 文章兜底 · `/rss/lab/` 打开方式试验台（仅 PIN 解锁可见）。原 精选/待读/全部 三列表已下线（2026-09-30）。  
+资讯（Feed）：`/rss/` = **今天**（最新一期日报，打开即读，不再先过列表）；`/rss/brief/` 存档索引（按天倒序紧凑行） · `/rss/brief/<day>/` 指定某天 · `/rss/article/<hub_id>/` 站内阅读页 · `/rss/lab/` 打开方式试验台（仅 PIN 可见）。原 精选/待读/全部 三列表已于 2026-09-30 下线；30 天日报平铺列表已于 2026-11-29 下线（改为「今天 + 存档」两层）。  
 入口控量：源层 `points=200`（lunar `feeds.toml`）+ ivory 每源每日限额（InfoQ=3/量子位=3/少数派=2，其余不限）→ 约 20 条/天；条目 7 天清理，日报永久堆叠。  
-**列表阅读策略（已定）**：列表标题与「阅读原文 ↗」均 `target="_blank"` 新标签读原文；站内详情 `/rss/article/` 仅作兜底入口。  
+**列表阅读策略（2026-11-29 修订）**：条目默认进**站内阅读页**（正文用 `FeedItem.body` 全文，`render_body` 渲染），阅读页里「阅读原文 ↗」才是出站次要入口；列表不再给每条挂「阅读全文」按钮。已读状态存 `localStorage: nexus_read_v1`，只在列表弱化标题，不做服务端同步。  
 数据链路：lunar rss-hub（Phase 1 冻结 `0.4.1`）`since` 增量 → `FeedItem` 幂等入库 + 限额 → 智谱 `glm-4-flash` **单次生成日报**（Markdown 直出；智谱 1301 内容过滤触发时自动去 excerpt 重试，再失败降级纯标题列表；漏写条目由代码按领域回填保证 100% 覆盖）；正文 `render_body` 智能分段/Markdown 渲染。  
+**已知短板（待办）**：LLM 写的条目说明多为「标题中文翻译」，信息增量≈0；hub 不返回 score/评论数，所以排序信号只有来源与时间。见 `specs/2026-11-29-mobile-reading.md`。
 **产品面不暴露：** 笔记/阅读、监控、科研。相关 app 可休眠。
 
 ## 项目结构

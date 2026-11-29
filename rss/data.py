@@ -203,6 +203,22 @@ def parse_brief_body(body: str) -> list[dict[str, Any]]:
     return [s for s in sections if s["items"]]
 
 
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_WORD_RE = re.compile(r"[A-Za-z]+")
+
+
+def read_minutes(text: str) -> int:
+    """粗估阅读时长：中文 400 字/分、英文 220 词/分；上限 60 分钟（正文常带页面噪音）。"""
+    if not text:
+        return 0
+    cjk = len(_CJK_RE.findall(text))
+    words = len(_WORD_RE.findall(text))
+    if not cjk and not words:
+        return 0
+    minutes = cjk / 400 + words / 220
+    return max(1, min(60, round(minutes)))
+
+
 def _brief_sections(body: str, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     parsed = parse_brief_body(body)
     if not parsed:
@@ -219,15 +235,17 @@ def _brief_sections(body: str, items: list[dict[str, Any]]) -> list[dict[str, An
                     note = ""
                 label = DOMAIN_LABELS.get(db.get("domain") or "other", sec["label"] or "其他")
                 row = {
+                    "id": db.get("id") or "",
                     "title": db.get("title") or entry["title"],
                     "url": entry["url"],
                     "note": note,
                     "source": db.get("source") or "",
                     "icon": db.get("icon") or "📰",
+                    "read_min": db.get("read_min") or 0,
                 }
             else:
                 label = sec["label"] or "其他"
-                row = {**entry, "source": "", "icon": "📰"}
+                row = {**entry, "id": "", "source": "", "icon": "📰", "read_min": 0}
             if label not in grouped:
                 grouped[label] = []
                 order.append(label)
@@ -235,16 +253,39 @@ def _brief_sections(body: str, items: list[dict[str, Any]]) -> list[dict[str, An
     return [{"label": lab, "items": grouped[lab]} for lab in order]
 
 
+_WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+
+def _light_item(o: FeedItem) -> dict[str, Any]:
+    """列表用轻量条目：不带正文，避免每次渲染搬运几十 KB。"""
+    return {
+        "id": o.hub_id,
+        "source": o.source,
+        "title": o.title,
+        "url": o.url,
+        "domain": o.domain or "dev",
+        "icon": o.icon or "📰",
+        "body_len": len(o.body or ""),
+        "read_min": read_minutes(o.body or ""),
+        "published_at": o.iso_published(),
+    }
+
+
 def _brief_row(obj: DailyBrief, resolve_items: bool) -> dict:
     items: list[dict] = []
     if resolve_items and obj.item_ids:
-        rows = FeedItem.objects.filter(hub_id__in=obj.item_ids)
+        rows = FeedItem.objects.filter(hub_id__in=obj.item_ids).only(
+            "hub_id", "source", "title", "url", "domain", "icon", "body"
+        )
         by_id = {r.hub_id: r for r in rows}
-        items = [by_id[hid] for hid in obj.item_ids if hid in by_id]
-        items = [o.as_view_dict() for o in items]
+        items = [_light_item(by_id[hid]) for hid in obj.item_ids if hid in by_id]
     data = obj.as_view_dict(items)
+    data["weekday"] = _WEEKDAYS[obj.brief_date.weekday()]
+    data["date_human"] = f"{obj.brief_date.month}月{obj.brief_date.day}日"
+    data["date_short"] = f"{obj.brief_date.month:02d}-{obj.brief_date.day:02d}"
     if resolve_items:
         data["sections"] = _brief_sections(obj.body, items)
+        data["read_min"] = sum(i["read_min"] for i in items)
     return data
 
 
@@ -265,3 +306,49 @@ def brief_detail(day: str | None = None) -> dict | None:
     if obj is None:
         return None
     return _brief_row(obj, resolve_items=True)
+
+
+def brief_neighbors(day: str) -> dict[str, str]:
+    """上一天 / 下一天，供日报底部翻页。"""
+    qs = DailyBrief.objects.all()
+    prev_obj = qs.filter(brief_date__lt=day).order_by("-brief_date").first()
+    next_obj = qs.filter(brief_date__gt=day).order_by("brief_date").first()
+    return {
+        "prev": prev_obj.brief_date.isoformat() if prev_obj else "",
+        "next": next_obj.brief_date.isoformat() if next_obj else "",
+    }
+
+
+def brief_day_of_item(hub_id: str) -> str:
+    """反查条目所属日报的日期（取最近的一篇）。"""
+    for obj in DailyBrief.objects.order_by("-brief_date").only("brief_date", "item_ids")[:20]:
+        if hub_id in (obj.item_ids or []):
+            return obj.brief_date.isoformat()
+    return ""
+
+
+def reader_context(hub_id: str) -> dict | None:
+    """阅读页：正文 + 上下条 + 所属日报。"""
+    obj = FeedItem.objects.filter(hub_id=hub_id).first()
+    if obj is None:
+        item = mock_data.get_item(hub_id)
+        return {"item": item, "prev": None, "next": None, "brief_date": ""} if item else None
+
+    brief_date = brief_day_of_item(hub_id)
+    prev_item = next_item = None
+    if brief_date:
+        brief = DailyBrief.objects.filter(brief_date=brief_date).first()
+        ids = list(brief.item_ids or []) if brief else []
+        if hub_id in ids:
+            i = ids.index(hub_id)
+            if i > 0:
+                prev_item = _light_item(FeedItem.objects.get(hub_id=ids[i - 1]))
+            if i + 1 < len(ids):
+                next_item = _light_item(FeedItem.objects.get(hub_id=ids[i + 1]))
+
+    data = obj.as_view_dict()
+    data["read_min"] = read_minutes(obj.body or "")
+    data["published_label"] = (
+        f"{obj.published_at.month}月{obj.published_at.day}日" if obj.published_at else ""
+    )
+    return {"item": data, "prev": prev_item, "next": next_item, "brief_date": brief_date}
