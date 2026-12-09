@@ -19,7 +19,7 @@
             if (label) label.textContent = dark ? '日间' : '夜间';
         });
         var meta = document.getElementById('theme-color-meta');
-        if (meta) meta.setAttribute('content', dark ? '#0a0a0f' : '#f4f1e9');
+        if (meta) meta.setAttribute('content', dark ? '#030712' : '#f4f1e9');
     }
 
     function apply(theme, persist) {

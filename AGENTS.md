@@ -133,6 +133,7 @@ nexus/
 - 全站主题：`static/css/theme.css` + `static/js/theme.js`，纸面（浅色）默认、夜间保留原深色；导航栏/移动顶栏的胶囊按钮切换，`localStorage: nexus_reading_theme`，`base.html` 首屏前应用避免闪烁。新增页面只需用既有 token/组件，纸面样式会自动覆盖
 - 阅读页（`/p/<slug>/`）：`static/css/reading.css` + `reading.js`；正文宽 740px；目录/导读卡片/徽标/表格卡片化/来源脚注为渐进增强，**不写数据库正文**，不动发布接口
 - 个性化：`localStorage` 键 `nexus_quote_off`、`nexus_reduced_motion`、`nexus_reading_theme`
+- **改 `static/` 下任何 CSS/JS 后必须 bump 模板里的 `?v=`**（`?v=2` → `?v=3`）：手机浏览器会长期缓存旧文件，曾出现新 HTML + 旧 CSS 导致底部图标失去尺寸撑满屏幕；同时把 `static/sw.js` 的 `CACHE_NAME` 加一
 
 ## 开发范式
 
@@ -191,6 +192,7 @@ uv run python manage.py runserver
 | 笔记 | 无产品入口（Obsidian 为准） |
 | 发布 | `POST /api/publish/`，`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；单文件 ≤20MB，扩展名白名单 pdf/png/jpg/webp/gif/svg/html/md/txt/json |
 | 搜索 | `/search/?q=`，公开可读，`icontains` 匹配标题/导读/正文 |
+| 静态资源 | 改 CSS/JS 必须 bump `?v=` 与 `sw.js` 的 `CACHE_NAME` |
 | 资讯 | RSS 日报线已于 2026-12-09 删除，不再恢复 |
 | 监控/科研 | 无 UI |
 | push | 用户明确要求或验收通过后的代码批次 |

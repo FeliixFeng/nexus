@@ -4,8 +4,8 @@
     "description": "个人模块化门户平台",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#0a0a1a",
-    "theme_color": "#6366f1",
+    "background_color": "#030712",
+    "theme_color": "#030712",
     "icons": [
         {
             "src": "/static/icon-512.png",
