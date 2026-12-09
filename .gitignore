@@ -41,3 +41,6 @@ docker-compose.override.yml
 
 # Logs
 *.log
+
+# Production data (db/media/env, never commit)
+data/

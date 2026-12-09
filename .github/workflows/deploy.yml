@@ -1,0 +1,40 @@
+name: Deploy to ali1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ali1
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          ALI1_HOST: ${{ secrets.ALI1_HOST }}
+          ALI1_USER: ${{ secrets.ALI1_USER }}
+          ALI1_SSH_KEY: ${{ secrets.ALI1_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$ALI1_SSH_KEY" > ~/.ssh/ali1_deploy
+          chmod 600 ~/.ssh/ali1_deploy
+          ssh-keyscan -H "$ALI1_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/ali1_deploy "$ALI1_USER@$ALI1_HOST" '
+            set -e
+            cd /data/app/nexus
+            git pull --ff-only
+            docker-compose up -d --build
+            for i in $(seq 1 30); do
+              if curl -fsS -H "Host: felixfeng.online" http://127.0.0.1:18000/ >/dev/null; then
+                echo "Nexus is up"
+                exit 0
+              fi
+              sleep 2
+            done
+            docker logs --tail 50 nexus
+            exit 1
+          '
