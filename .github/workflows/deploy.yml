@@ -26,7 +26,14 @@ jobs:
           ssh -i ~/.ssh/ali1_deploy "$ALI1_USER@$ALI1_HOST" '
             set -e
             cd /data/app/nexus
-            git pull --ff-only
+            git config http.version HTTP/1.1
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              if git pull --ff-only; then ok=1; break; fi
+              echo "git pull failed (attempt $attempt), retrying..."
+              sleep 10
+            done
+            if [ "$ok" != "1" ]; then echo "git pull failed after retries"; exit 1; fi
             docker-compose up -d --build
             for i in $(seq 1 30); do
               if curl -fsS -H "Host: felixfeng.online" http://127.0.0.1:18000/ >/dev/null; then
