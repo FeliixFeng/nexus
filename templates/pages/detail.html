@@ -4,59 +4,65 @@
 {% block title %}{{ post.title }} · Nexus{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/reading.css' %}?v=1">
+<script>
+    // 阅读页默认纸面，深浅选择持久化；在绘制前写入，避免闪色
+    (function () {
+        var theme = 'paper';
+        try {
+            theme = localStorage.getItem('nexus_reading_theme') || 'paper';
+        } catch (e) {}
+        document.documentElement.setAttribute('data-reading-theme', theme === 'dark' ? 'dark' : 'paper');
+    })();
+</script>
 {% endblock %}
 
 {% block content %}
-<div class="page-shell">
-    <article class="pg-article">
-        <header class="pg-head">
-            <div class="pg-meta">
-                <span class="pg-badge pg-badge-{{ post.kind }}">{{ post.get_kind_display }}</span>
-                {% if post.date %}<span class="pg-date">{{ post.date|date:"Y-m-d" }}</span>{% else %}
-                <span class="pg-date">{{ post.published_at|date:"Y-m-d" }}</span>{% endif %}
-                <span class="pg-source">{{ post.get_source_display }}</span>
-                {% for tag in post.tags.all %}{% if tag.name != post.get_kind_display %}<span class="pg-chip">{{ tag.name }}</span>{% endif %}{% endfor %}
-            </div>
-            <h1 class="pg-title">{{ post.title }}</h1>
-            {% if post.summary %}<p class="pg-lead">{{ post.summary }}</p>{% endif %}
-        </header>
+<div class="rd-shell page-shell">
+    <div class="rd-layout">
+        <aside class="rd-rail" aria-label="章节目录">
+            <nav class="rd-toc" id="rd-toc"></nav>
+        </aside>
 
-        {% if post.attachment %}
-        <section class="pg-attachment">
-            {% if post.attachment_ext == 'pdf' %}
-            <iframe src="{{ post.attachment.url }}" title="{{ post.title }}"></iframe>
-            {% elif post.attachment_ext == 'png' or post.attachment_ext == 'jpg' or post.attachment_ext == 'webp' or post.attachment_ext == 'gif' %}
-            <img src="{{ post.attachment.url }}" alt="{{ post.title }}">
+        <article class="rd-article">
+            <div class="rd-progress" aria-hidden="true"><span id="rd-progress-bar"></span></div>
+
+            <header class="rd-head">
+                <div class="rd-meta-row">
+                    <span class="pg-badge pg-badge-{{ post.kind }}">{{ post.get_kind_display }}</span>
+                    <time class="rd-date" datetime="{% if post.date %}{{ post.date|date:'Y-m-d' }}{% else %}{{ post.published_at|date:'Y-m-d' }}{% endif %}">
+                        {% if post.date %}{{ post.date|date:"Y年n月j日" }}{% else %}{{ post.published_at|date:"Y年n月j日" }}{% endif %}
+                    </time>
+                    <span class="rd-source">{{ post.get_source_display }}</span>
+                    {% for tag in post.tags.all %}{% if tag.name != post.get_kind_display %}<span class="rd-chip">{{ tag.name }}</span>{% endif %}{% endfor %}
+                    <button id="rd-theme-toggle" class="rd-theme" type="button" aria-label="切换纸面/夜间">夜间</button>
+                </div>
+                <h1 class="rd-title">{{ post.title }}</h1>
+                {% if post.summary %}<p class="rd-lead">{{ post.summary }}</p>{% endif %}
+            </header>
+
+            {% if post.attachment %}
+            <section class="rd-attachment">
+                {% if post.attachment_ext == 'pdf' %}
+                <iframe src="{{ post.attachment.url }}" title="{{ post.title }}"></iframe>
+                {% elif post.attachment_ext == 'png' or post.attachment_ext == 'jpg' or post.attachment_ext == 'webp' or post.attachment_ext == 'gif' %}
+                <img src="{{ post.attachment.url }}" alt="{{ post.title }}">
+                {% endif %}
+                <a class="rd-attachment-link" href="{{ post.attachment.url }}" target="_blank" rel="noopener noreferrer">
+                    {{ post.attachment_name }} ↗
+                </a>
+            </section>
             {% endif %}
-            <a class="pg-attachment-link" href="{{ post.attachment.url }}" target="_blank" rel="noopener noreferrer">
-                {{ post.attachment_name }} ↗
-            </a>
-        </section>
-        {% endif %}
 
-        <div class="pg-body">{{ body_html|safe }}</div>
-    </article>
+            <div id="rd-meta-slot"></div>
+
+            <div class="rd-body" id="rd-body">{{ body_html|safe }}</div>
+        </article>
+    </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-    // 图片加载失败时降级为文字占位，不留破图（兼顾「已失败」与「之后失败」两种时序）
-    (function () {
-        function markMissing(img) {
-            var note = document.createElement('span');
-            note.className = 'pg-img-missing';
-            note.textContent = '图片未提供：' + (img.getAttribute('alt') || '未命名');
-            img.replaceWith(note);
-        }
-        document.querySelectorAll('.pg-body img').forEach(function (img) {
-            if (img.complete && img.naturalWidth === 0) {
-                markMissing(img);
-                return;
-            }
-            img.addEventListener('error', function () { markMissing(img); });
-        });
-    })();
-</script>
+<script src="{% static 'js/reading.js' %}?v=1"></script>
 {% endblock %}

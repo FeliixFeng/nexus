@@ -130,7 +130,8 @@ nexus/
 - Token 见 `static/css/base.css` `:root`
 - 强调色靛蓝系；卡片/导航/间距统一用 token 与 `.page-shell` 等全局类
 - 禁止每页另起一套设计语言
-- 个性化：`localStorage` 键 `nexus_quote_off`、`nexus_reduced_motion`
+- 阅读页（`/p/<slug>/`）自带纸面主题：`static/css/reading.css` + `reading.js`，默认浅色、可切夜间（`localStorage: nexus_reading_theme`）；正文宽 740px；目录/导读卡片/徽标/表格卡片化/来源脚注为渐进增强，**不写数据库正文**，不动发布接口
+- 个性化：`localStorage` 键 `nexus_quote_off`、`nexus_reduced_motion`、`nexus_reading_theme`
 
 ## 开发范式
 
