@@ -138,19 +138,29 @@ nexus/
 2. 改功能前短 spec（或更新基线 spec）；用户要求验收的批次 **验收前不 commit**  
 3. 主工作区直接改；提交信息写清原因  
 4. **文档-only** → push 可选，不部署  
-5. **运行代码** → 用户验收后 commit+push，再：
+5. **运行代码** → 用户验收后 commit+push，**先备份再部署**：
 
 ```bash
+# 1) 备份（数据库 + 代码 + 镜像打标签，位置：ivory:/vol1/apps/nexus/backups/predeploy-<时间戳>/）
+ssh ivory 'TS=$(date +%Y%m%d-%H%M); BK=/vol1/apps/nexus/backups/predeploy-$TS; mkdir -p $BK
+  cp -p /vol1/apps/nexus/data/db.sqlite3 $BK/db.sqlite3
+  tar czf $BK/code.tar.gz -C /vol1/apps/nexus --exclude=./backups .
+  sudo -n docker tag nexus-nexus:latest nexus-nexus:predeploy-$TS
+  ls -la $BK'
+
+# 2) 同步代码（不 --delete，backups/ 与 data/ 保留）
 rsync -avz \
   --exclude 'data/' --exclude '.env' --exclude 'db.sqlite3' \
   --exclude '.venv/' --exclude '__pycache__/' --exclude '.git/' \
-  --exclude 'staticfiles/' \
+  --exclude 'staticfiles/' --exclude 'import/' \
   ~/code/project/nexus/ ivory:/vol1/apps/nexus/
 
+# 3) 构建启动（compose 的 command 会先 migrate 再起 gunicorn）
 ssh ivory 'cd /vol1/apps/nexus && sudo docker compose up -d --build'
+ssh ivory 'cd /vol1/apps/nexus && sudo docker compose logs --tail=40 nexus'
 ```
 
-6. 验收：`https://felixfeng.online/` 与 `/briefings/` `/pages/` `/links/`；部署时先移除 ivory 的 06:00 `pull_and_process` cron
+6. 验收：`https://felixfeng.online/` 与 `/briefings/` `/pages/` `/search/` `/links/`；确认旧路由 `/rss/` `/status/` 为 404
 
 ## 本地开发
 
@@ -163,7 +173,11 @@ uv run python manage.py runserver
 
 ## 回滚
 
-ali1 nginx 改回 `127.0.0.1:8000` 并 `systemctl start nexus.service`（旧目录仍在）。
+- 镜像：`sudo docker tag nexus-nexus:predeploy-<时间戳> nexus-nexus:latest && sudo docker compose up -d`（回到旧镜像）
+- 代码：`tar xzf /vol1/apps/nexus/backups/predeploy-<时间戳>/code.tar.gz -C /vol1/apps/nexus`
+- 数据库：`cp /vol1/apps/nexus/backups/predeploy-<时间戳>/db.sqlite3 /vol1/apps/nexus/data/db.sqlite3`（先停容器）
+- 注意：`pages/0002_drop_rss_tables` 不可逆；回滚数据库要用备份副本
+- ali1 旧入口回滚：nginx 改回 `127.0.0.1:8000` 并 `systemctl start nexus.service`（旧目录仍在）
 
 ## 约定摘要
 
