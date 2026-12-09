@@ -1,0 +1,417 @@
+/* Nexus theme.css — 全站主题：纸面（默认）/ 夜间（保留原深色观感） */
+
+html[data-reading-theme='paper'] {
+    --rd-bg: #f4f1e9;
+    --rd-paper: #fffdf8;
+    --rd-card: #fffdf8;
+    --rd-ink: #2b2a27;
+    --rd-ink-soft: #524e46;
+    --rd-ink-muted: #6f6a5f;
+    --rd-line: #e2dcce;
+    --rd-line-soft: #ece7db;
+    --rd-accent: #544bbd;
+    --rd-accent-soft: #eeebfb;
+    --rd-shadow: 0 1px 2px rgba(43, 42, 39, 0.04), 0 10px 24px rgba(43, 42, 39, 0.05);
+    --rd-must: #96470a;
+    --rd-must-bg: #fbeee0;
+    --rd-maybe: #1c4a99;
+    --rd-maybe-bg: #e8eefb;
+    --rd-skip: #605c53;
+    --rd-skip-bg: #efece4;
+    --rd-quote-bg: #f8f5ed;
+    color-scheme: light;
+}
+
+html[data-reading-theme='dark'] {
+    --rd-bg: #0a0a0f;
+    --rd-paper: #12121a;
+    --rd-card: #15151f;
+    --rd-ink: #e5e7eb;
+    --rd-ink-soft: #b4b8c4;
+    --rd-ink-muted: #8b90a0;
+    --rd-line: rgba(255, 255, 255, 0.1);
+    --rd-line-soft: rgba(255, 255, 255, 0.06);
+    --rd-accent: #a5b4fc;
+    --rd-accent-soft: rgba(99, 102, 241, 0.16);
+    --rd-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.25);
+    --rd-must: #fbbf24;
+    --rd-must-bg: rgba(251, 191, 36, 0.14);
+    --rd-maybe: #93b4ff;
+    --rd-maybe-bg: rgba(147, 180, 255, 0.14);
+    --rd-skip: #9ca3af;
+    --rd-skip-bg: rgba(255, 255, 255, 0.06);
+    --rd-quote-bg: rgba(255, 255, 255, 0.03);
+    color-scheme: dark;
+}
+
+/* ---------------- 主题切换按钮 ---------------- */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-gray-300, #d1d5db);
+    font-size: 12.5px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.theme-toggle:hover {
+    color: #fff;
+    border-color: rgba(165, 180, 252, 0.5);
+    background: rgba(99, 102, 241, 0.14);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 2px;
+}
+
+.theme-toggle .theme-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+/* 纸面下按钮：浅底深字，与页面一致 */
+html[data-reading-theme='paper'] .theme-toggle {
+    border-color: var(--rd-line);
+    background: var(--rd-paper);
+    color: var(--rd-ink-soft);
+}
+
+html[data-reading-theme='paper'] .theme-toggle:hover {
+    border-color: var(--rd-accent);
+    color: var(--rd-accent);
+    background: var(--rd-accent-soft);
+}
+
+/* 只显示「将要切换到的」那个图标：纸面显示月亮，夜间显示太阳 */
+html[data-reading-theme='paper'] .theme-icon-sun { display: none; }
+html[data-reading-theme='dark'] .theme-icon-moon { display: none; }
+
+html[data-reading-theme='paper'] #mobile-topbar .theme-toggle {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 12.5px;
+}
+
+#mobile-topbar .theme-toggle {
+    min-height: 38px;
+    padding: 0 12px;
+}
+
+html[data-reading-theme='paper'] #mobile-topbar .theme-toggle .theme-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* ---------------- 纸面：页面骨架 ---------------- */
+html[data-reading-theme='paper'] body {
+    background: var(--rd-bg);
+    color: var(--rd-ink);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[data-reading-theme='paper'] #navbar {
+    background: rgba(244, 241, 233, 0.98) !important;
+    border-bottom-color: var(--rd-line) !important;
+}
+
+html[data-reading-theme='paper'] #navbar .nav-link {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] #navbar .nav-link:hover {
+    color: var(--rd-ink);
+    background: rgba(43, 42, 39, 0.05);
+}
+
+html[data-reading-theme='paper'] #navbar .nav-link.active {
+    color: var(--rd-accent) !important;
+}
+
+html[data-reading-theme='paper'] #nav-clock,
+html[data-reading-theme='paper'] #nav-clock-mobile {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] #mobile-topbar {
+    background: #f4f1e9 !important;
+    border-bottom-color: var(--rd-line) !important;
+}
+
+html[data-reading-theme='paper'] #mobile-tabbar {
+    background: rgba(244, 241, 233, 0.99) !important;
+    border-top-color: var(--rd-line) !important;
+}
+
+html[data-reading-theme='paper'] #mobile-tabbar .tab-item {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] #mobile-tabbar .tab-item.text-purple-400 {
+    color: var(--rd-accent) !important;
+}
+
+html[data-reading-theme='paper'] #back-to-top {
+    background: var(--rd-paper);
+    border-color: var(--rd-line);
+    color: var(--rd-ink-muted);
+    box-shadow: 0 6px 18px rgba(43, 42, 39, 0.12);
+}
+
+html[data-reading-theme='paper'] .pin-box {
+    background: var(--rd-paper);
+    border-color: var(--rd-line);
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .pin-box input {
+    background: #fff;
+    border-color: var(--rd-line);
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .pin-overlay {
+    background: rgba(43, 42, 39, 0.45);
+}
+
+/* ---------------- 纸面：首页装饰层 ---------------- */
+html[data-reading-theme='paper'] #starfield,
+html[data-reading-theme='paper'] #particles,
+html[data-reading-theme='paper'] .aurora-blob {
+    display: none;
+}
+
+html[data-reading-theme='paper'] .hero-name {
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .hero-name .hero-name-accent {
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .hero-subtitle,
+html[data-reading-theme='paper'] .top-quote {
+    color: var(--rd-ink-muted);
+}
+
+/* ---------------- 纸面：卡片与列表 ---------------- */
+html[data-reading-theme='paper'] .nx-card {
+    background: var(--rd-card);
+    border-color: var(--rd-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--rd-shadow);
+}
+
+html[data-reading-theme='paper'] .nx-card::before {
+    background: linear-gradient(
+        145deg,
+        rgba(84, 75, 189, 0.16) 0%,
+        rgba(84, 75, 189, 0.04) 40%,
+        transparent 70%
+    );
+}
+
+html[data-reading-theme='paper'] .nx-card::after {
+    opacity: 0.12;
+}
+
+html[data-reading-theme='paper'] .nx-card:hover {
+    border-color: rgba(84, 75, 189, 0.35);
+    box-shadow: 0 10px 26px rgba(43, 42, 39, 0.08);
+}
+
+html[data-reading-theme='paper'] .nx-card-title {
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .nx-card-desc {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .nx-section-label {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .nx-chip {
+    background: var(--rd-accent-soft);
+    border-color: transparent;
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .nx-empty {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .view-all {
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .nx-row-title {
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .nx-row-desc {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .nx-row:hover,
+html[data-reading-theme='paper'] .nx-item:hover {
+    background: rgba(84, 75, 189, 0.06);
+    border-color: var(--rd-line);
+    box-shadow: none;
+}
+
+html[data-reading-theme='paper'] {
+    --list-divider: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(43, 42, 39, 0.05) 8%,
+        rgba(84, 75, 189, 0.18) 50%,
+        rgba(43, 42, 39, 0.05) 92%,
+        transparent 100%
+    );
+}
+
+html[data-reading-theme='paper'] .nx-icon {
+    background: rgba(84, 75, 189, 0.08);
+    box-shadow: none;
+}
+
+html[data-reading-theme='paper'] .nx-row:hover .nx-icon,
+html[data-reading-theme='paper'] .nx-item:hover .nx-icon {
+    background: rgba(84, 75, 189, 0.14);
+    box-shadow: none;
+}
+
+html[data-reading-theme='paper'] .nx-emoji-fallback {
+    color: var(--rd-ink-muted);
+}
+
+/* ---------------- 纸面：页头 ---------------- */
+html[data-reading-theme='paper'] .page-header h1 {
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .page-header .page-kicker {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .page-header .page-rule {
+    background: linear-gradient(90deg, transparent, rgba(84, 75, 189, 0.3), transparent);
+}
+
+/* ---------------- 纸面：列表页组件（pages.css） ---------------- */
+html[data-reading-theme='paper'] .pg-meta {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-source {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-badge {
+    border-color: transparent;
+    background: var(--rd-accent-soft);
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .pg-badge-briefing {
+    background: var(--rd-must-bg);
+    color: var(--rd-must);
+}
+
+html[data-reading-theme='paper'] .pg-badge-artifact {
+    background: #e7f5ee;
+    color: #1a7f52;
+}
+
+html[data-reading-theme='paper'] .pg-badge-file {
+    background: var(--rd-skip-bg);
+    color: var(--rd-skip);
+}
+
+html[data-reading-theme='paper'] .pg-chip {
+    background: rgba(43, 42, 39, 0.05);
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-filter a {
+    border-color: var(--rd-line);
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-filter a:hover {
+    color: var(--rd-ink);
+    border-color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .pg-filter a.active {
+    color: var(--rd-accent);
+    border-color: var(--rd-accent);
+    background: var(--rd-accent-soft);
+}
+
+html[data-reading-theme='paper'] .pg-search input {
+    background: #fff;
+    border-color: var(--rd-line);
+    color: var(--rd-ink);
+}
+
+html[data-reading-theme='paper'] .pg-search input::placeholder {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-search button {
+    border-color: var(--rd-line);
+    background: var(--rd-accent-soft);
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .pg-search button:hover {
+    border-color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .pg-result-count,
+html[data-reading-theme='paper'] .pg-foot {
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-foot a {
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .pg-attachment {
+    background: var(--rd-paper);
+    border-color: var(--rd-line);
+}
+
+html[data-reading-theme='paper'] .pg-attachment-link {
+    color: var(--rd-accent);
+}
+
+html[data-reading-theme='paper'] .pg-img-missing {
+    border-color: var(--rd-line);
+    color: var(--rd-ink-muted);
+}
+
+html[data-reading-theme='paper'] .pg-body {
+    color: var(--rd-ink);
+}
+
+/* 白色单色图标（github.svg 等）在纸面上反相，避免看不见 */
+html[data-reading-theme='paper'] .nx-icon img[src$='github.svg'],
+html[data-reading-theme='paper'] .nx-icon img[src$='-white.svg'] {
+    filter: invert(1);
+}

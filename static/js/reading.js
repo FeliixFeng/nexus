@@ -1,4 +1,4 @@
-/* Nexus reading.js — 阅读页渐进增强：主题、目录、导读卡片、徽标、表格卡片化、来源脚注 */
+/* Nexus reading.js — 阅读页渐进增强：目录、导读卡片、徽标、表格卡片化、来源脚注 */
 (function () {
     'use strict';
 
@@ -6,34 +6,6 @@
     if (!body) return;
 
     var article = document.querySelector('.rd-article');
-    var THEME_KEY = 'nexus_reading_theme';
-
-    /* ---------------- 主题切换 ---------------- */
-    function currentTheme() {
-        return document.documentElement.getAttribute('data-reading-theme') === 'dark' ? 'dark' : 'paper';
-    }
-
-    function syncThemeButton() {
-        var btn = document.getElementById('rd-theme-toggle');
-        if (!btn) return;
-        var dark = currentTheme() === 'dark';
-        btn.textContent = dark ? '纸面' : '夜间';
-        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-        btn.title = dark ? '切换到纸面' : '切换到夜间';
-    }
-
-    var themeBtn = document.getElementById('rd-theme-toggle');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', function () {
-            var next = currentTheme() === 'dark' ? 'paper' : 'dark';
-            document.documentElement.setAttribute('data-reading-theme', next);
-            try {
-                localStorage.setItem(THEME_KEY, next);
-            } catch (e) {}
-            syncThemeButton();
-        });
-    }
-    syncThemeButton();
 
     /* ---------------- 工具 ---------------- */
     function textOf(node) {

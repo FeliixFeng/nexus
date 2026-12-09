@@ -105,7 +105,8 @@ Body: multipart/form-data 或 JSON
   - `pdf/png/jpg/webp/gif` 内联预览；
   - 其余（`svg/html/md/txt/json`）强制 `Content-Disposition: attachment`，避免上传的 SVG/HTML 在主站同源执行脚本；
   - 一律带 `X-Content-Type-Options: nosniff`，路径做越界校验。
-- **阅读排版（2026-12-09 改版）**：纸面浅色为默认、可切夜间并持久化（`localStorage: nexus_reading_theme`）；正文 16.5–17px、行高 1.8、桌面正文宽 740px（`static/css/reading.css`）。
+- **全站主题（2026-12-09 改版）**：纸面浅色为默认、可切夜间，导航栏（桌面）/顶部栏（手机）右侧的「月亮＋夜间 / 太阳＋日间」胶囊按钮切换，状态存 `localStorage: nexus_reading_theme` 并在首屏绘制前应用；全站页面统一跟随（`static/css/theme.css` + `static/js/theme.js`）。
+- **阅读排版**：正文 16.5–17px、行高 1.8、桌面正文宽 740px（`static/css/reading.css`）。
 - **阅读页渐进增强**（`static/js/reading.js`，不改数据库正文）：头部只留「类型 · 日期 · 来源」一行，观察窗口/目的/相关性标注收进可展开 details；今日导读转三张卡片并从原句提取数字标签；目录转可点击侧栏（手机为顶部横条）+ 阅读进度 + 当前章节高亮；`值得看/可以了解/不用管` 彩色徽标；`本期判断/本期最终判断` 引用块；表格在手机降级为卡片列表；附录来源重排为脚注（显示来源名，不裸露 URL）；长章节可折叠，附录默认折叠。
 - **正文图片**：Markdown 里的图片必须是可访问的绝对 URL（http/https），或作为 `attachment` 上传后用 `/media/...` 地址。**相对路径（如 `images/x.jpg`）在站内无法解析**，发布前应去掉或改成绝对地址；阅读页对加载失败的图片降级为文字占位。
 - **搜索**：`/search/?q=关键词`，公开可读，匹配标题 / 导读 / `body_md` / `body_html`（`icontains`），不做全文索引。
