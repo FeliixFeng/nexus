@@ -3,7 +3,7 @@
 日期：2026-12-09
 状态：✅ 已批准（用户 2026-12-09 拍板），实现中
 依据：`nexus-requirements-2026-12-09.md`、`nexus-project-review-2026-12-09.md`、`nexus-development-plan-2026-12-09.md` + 用户当日拍板
-取代：RSS 日报线（`2026-09-23-rss-architecture.md`、`2026-09-29-daily-brief.md`、`2026-11-29-mobile-reading.md` 三份规格作废）
+取代：RSS 日报线（2026-09 至 2026-11 的三份 RSS 规格，已于 2026-12-09 清理时删除，内容见 git 历史）
 
 ## 1. 定位
 
