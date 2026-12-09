@@ -72,6 +72,7 @@ lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不�
 | 首页「今天」 | `/` | `nexus_core/home.html` |
 | 简讯列表 | `/briefings/` | `pages/briefing_list.html` |
 | 全部发布 | `/pages/` | `pages/page_list.html` |
+| 搜索 | `/search/?q=` | `pages/search.html` |
 | 阅读页 | `/p/<slug>/` | `pages/detail.html`（artifact 用 `pages/artifact.html`） |
 | 链接 | `/links/` | `links/list.html` |
 | 发布接口 | `POST /api/publish/` | `pages/api_views.publish` |
@@ -114,7 +115,8 @@ nexus/
 - 可选后续：ali1 MySQL 新建库；基线不做
 - 核心表：`Link`、`pages.Post`、`pages.Tag`；表结构可改
 - 发布正文（Markdown / 单文件 HTML）存数据库；附件存 `media/pages/YYYY/MM/`，由 `/media/<path>` 提供（生产 `DEBUG=False` 也能访问）
-- `rss_*` 表为历史残留，app 已删除，不再使用
+- 正文图片必须用绝对 URL 或 `/media/...` 附件地址；**相对路径（如 `images/x.jpg`）站内无法解析**，发布前去掉或改写
+- `rss_*` 残留表已由迁移 `pages/0002_drop_rss_tables` 清理（不可回滚）
 - **链接图标**：`Link.icon_file` 存 `static/icons/links/` 下文件名（如 `github.svg`）；优先本地图标，空则用 `icon` 字符 emoji。新增服务：把图标放进该目录并写 `icon_file`，**不要**运行时外网拉取
 
 ## 权限
@@ -172,6 +174,7 @@ ali1 nginx 改回 `127.0.0.1:8000` 并 `systemctl start nexus.service`（旧目�
 | 数据库 | SQLite；正文存库，附件存 `media/` |
 | 笔记 | 无产品入口（Obsidian 为准） |
 | 发布 | `POST /api/publish/`，`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；单文件 ≤20MB，扩展名白名单 pdf/png/jpg/webp/gif/svg/html/md/txt/json |
+| 搜索 | `/search/?q=`，公开可读，`icontains` 匹配标题/导读/正文 |
 | 资讯 | RSS 日报线已于 2026-12-09 删除，不再恢复 |
 | 监控/科研 | 无 UI |
 | push | 用户明确要求或验收通过后的代码批次 |

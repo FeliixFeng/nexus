@@ -15,6 +15,11 @@
         <div class="page-rule"></div>
     </header>
 
+    <form class="pg-search" action="{% url 'pages:search' %}" method="get" role="search">
+        <input type="search" name="q" placeholder="搜索标题、导读或正文" aria-label="搜索关键词">
+        <button type="submit">搜索</button>
+    </form>
+
     {% if tags %}
     <nav class="pg-filter">
         <a href="{% url 'pages:page_list' %}" class="{% if not active_tag %}active{% endif %}">全部</a>

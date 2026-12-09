@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+import re
 
 
 class Tag(models.Model):
@@ -56,3 +57,14 @@ class Post(models.Model):
     def attachment_ext(self) -> str:
         name = self.attachment_name
         return name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+
+    @property
+    def excerpt(self) -> str:
+        """纯文本摘要（列表/搜索结果用）：去 Markdown 标记后截断"""
+        text = self.summary or self.body_md or self.body_html
+        clean = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', text)
+        clean = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', clean)
+        clean = re.sub(r'[#*`>_|\-]+', ' ', clean)
+        clean = re.sub(r'<[^>]+>', ' ', clean)
+        clean = re.sub(r'\s+', ' ', clean).strip()
+        return clean[:140] + ('…' if len(clean) > 140 else '')

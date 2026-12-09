@@ -2,6 +2,7 @@ import mimetypes
 from pathlib import Path
 
 from django.conf import settings
+from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 
@@ -30,6 +31,20 @@ def page_list(request):
         'tags': tags,
         'active_tag': active_tag,
     })
+
+
+def search(request):
+    """站内搜索：标题 / 导读 / 正文关键词，公开可读"""
+    query = (request.GET.get('q') or '').strip()
+    posts = Post.objects.none()
+    if query:
+        posts = Post.objects.filter(
+            Q(title__icontains=query)
+            | Q(summary__icontains=query)
+            | Q(body_md__icontains=query)
+            | Q(body_html__icontains=query)
+        ).prefetch_related('tags')
+    return render(request, 'pages/search.html', {'posts': posts, 'query': query})
 
 
 def detail(request, slug):

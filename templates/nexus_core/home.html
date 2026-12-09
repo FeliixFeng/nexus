@@ -50,6 +50,7 @@
             {% endif %}
         </section>
 
+        {% if latest_posts %}
         <section class="home-card nx-card nx-enter nx-delay-2">
             <div class="home-card-head">
                 <h2 class="nx-section-label">最新发布</h2>
@@ -66,13 +67,12 @@
                         <div class="nx-row-title truncate">{{ post.title }}</div>
                     </div>
                 </a>
-                {% empty %}
-                <p class="home-empty">还没有发布内容</p>
                 {% endfor %}
             </div>
         </section>
+        {% endif %}
 
-        <section class="home-card nx-card nx-enter nx-delay-3">
+        <section class="home-card nx-card nx-enter {% if latest_posts %}nx-delay-3{% else %}nx-delay-2 home-span-2{% endif %}">
             <div class="home-card-head">
                 <h2 class="nx-section-label">链接</h2>
                 <a href="{% url 'links:link_list' %}" class="view-all">全部 →</a>

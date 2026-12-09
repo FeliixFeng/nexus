@@ -22,6 +22,7 @@ Nexus 从「手动维护的聚合门户」变成 **AI 往上发布、人只负�
 | 首页「今天」 | `/` | `nexus_core/home.html` |
 | 简讯列表 | `/briefings/` | `pages/briefing_list.html` |
 | 全部发布 | `/pages/` | `pages/page_list.html` |
+| 搜索 | `/search/?q=` | `pages/search.html` |
 | 阅读页 | `/p/<slug>/` | `pages/detail.html`（artifact 用 `pages/artifact.html`） |
 | 链接 | `/links/` | `links/list.html` |
 | 发布接口 | `POST /api/publish/` | `pages/api_views.publish` |
@@ -105,6 +106,8 @@ Body: multipart/form-data 或 JSON
   - 其余（`svg/html/md/txt/json`）强制 `Content-Disposition: attachment`，避免上传的 SVG/HTML 在主站同源执行脚本；
   - 一律带 `X-Content-Type-Options: nosniff`，路径做越界校验。
 - **阅读排版**：正文 16–17px、行高 1.7–1.8、桌面正文宽约 680px，图片圆角，引用/代码/表格样式统一（`static/css/pages.css`）。
+- **正文图片**：Markdown 里的图片必须是可访问的绝对 URL（http/https），或作为 `attachment` 上传后用 `/media/...` 地址。**相对路径（如 `images/x.jpg`）在站内无法解析**，发布前应去掉或改成绝对地址；阅读页对加载失败的图片降级为文字占位。
+- **搜索**：`/search/?q=关键词`，公开可读，匹配标题 / 导读 / `body_md` / `body_html`（`icontains`），不做全文索引。
 
 ## 6. 首页「今天」
 
@@ -116,10 +119,10 @@ Body: multipart/form-data 或 JSON
 
 ## 7. 本轮不做（后续再接）
 
-小月 cron 自动推送、历史三期简讯回填、设备状态卡、站内搜索、RSS 输出、论文页约定、Now/Uses、构建日志、年度回顾、Tailwind 本地化、深浅色跟随系统。
+小月 cron 自动推送、历史三期简讯回填、设备状态卡、RSS 输出、论文页约定、Now/Uses、构建日志、年度回顾、Tailwind 本地化、深浅色跟随系统。
 
 ## 8. 部署注意
 
 - ivory 上的 root cron `docker exec nexus python manage.py pull_and_process --llm`（每天 06:00）必须在部署时移除，否则会调用已删除的 `rss` 命令。
-- `rss_*` 表在数据库里残留但不再使用（app 已移除，不做 drop）。
+- `rss_*` 残留表由迁移 `pages/0002_drop_rss_tables` 清理（连同 rss 的 `django_migrations` / `django_content_type` / `auth_permission` 记录），**不可回滚**；部署时会在生产库执行同一迁移。
 - 媒体路由已由 `/media/<path>` 提供，容器需保留 `./data/media` 挂载。
