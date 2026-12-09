@@ -19,6 +19,7 @@ html[data-reading-theme='paper'] {
     --rd-skip: #605c53;
     --rd-skip-bg: #efece4;
     --rd-quote-bg: #f8f5ed;
+    --rd-chrome: #f4f1e9;
     color-scheme: light;
 }
 
@@ -41,6 +42,7 @@ html[data-reading-theme='dark'] {
     --rd-skip: #9ca3af;
     --rd-skip-bg: rgba(255, 255, 255, 0.06);
     --rd-quote-bg: rgba(255, 255, 255, 0.03);
+    --rd-chrome: #030712;
     color-scheme: dark;
 }
 
@@ -98,20 +100,20 @@ html[data-reading-theme='paper'] .theme-toggle:hover {
 html[data-reading-theme='paper'] .theme-icon-sun { display: none; }
 html[data-reading-theme='dark'] .theme-icon-moon { display: none; }
 
-html[data-reading-theme='paper'] #mobile-topbar .theme-toggle {
-    min-height: 38px;
-    padding: 0 12px;
-    font-size: 12.5px;
+/* 手机顶栏：圆形图标按钮（无文字，40px 触控区） */
+.theme-toggle-round {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    box-sizing: border-box;
 }
 
-#mobile-topbar .theme-toggle {
-    min-height: 38px;
-    padding: 0 12px;
-}
-
-html[data-reading-theme='paper'] #mobile-topbar .theme-toggle .theme-icon {
-    width: 14px;
-    height: 14px;
+.theme-toggle-round .theme-icon {
+    width: 18px;
+    height: 18px;
 }
 
 /* ---------------- 纸面：页面骨架 ---------------- */
@@ -144,22 +146,62 @@ html[data-reading-theme='paper'] #nav-clock-mobile {
     color: var(--rd-ink-muted);
 }
 
+#mobile-topbar {
+    background: var(--rd-chrome);
+}
+
 html[data-reading-theme='paper'] #mobile-topbar {
-    background: #f4f1e9 !important;
     border-bottom-color: var(--rd-line) !important;
 }
 
-html[data-reading-theme='paper'] #mobile-tabbar {
-    background: rgba(244, 241, 233, 0.99) !important;
-    border-top-color: var(--rd-line) !important;
+/* ---------------- 手机底部导航（与主题一致、含安全区） ---------------- */
+#mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: var(--rd-chrome);
+    border-top: 1px solid var(--rd-line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
-html[data-reading-theme='paper'] #mobile-tabbar .tab-item {
+#mobile-tabbar .tab-bar {
+    display: flex;
+    height: 56px;
+    align-items: stretch;
+}
+
+#mobile-tabbar .tab-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 0;
     color: var(--rd-ink-muted);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-html[data-reading-theme='paper'] #mobile-tabbar .tab-item.text-purple-400 {
-    color: var(--rd-accent) !important;
+#mobile-tabbar .tab-item.is-active {
+    color: var(--rd-accent);
+}
+
+#mobile-tabbar .tab-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+}
+
+#mobile-tabbar .tab-label {
+    font-size: 10px;
+    line-height: 1.2;
 }
 
 html[data-reading-theme='paper'] #back-to-top {
@@ -414,4 +456,12 @@ html[data-reading-theme='paper'] .pg-body {
 html[data-reading-theme='paper'] .nx-icon img[src$='github.svg'],
 html[data-reading-theme='paper'] .nx-icon img[src$='-white.svg'] {
     filter: invert(1);
+}
+
+
+/* 回到顶部按钮：手机上抬到导航栏之上 */
+@media (max-width: 767px) {
+    #back-to-top {
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 14px);
+    }
 }
