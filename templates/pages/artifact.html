@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6366f1">
+    <title>{{ post.title }} · Nexus</title>
+    <style>
+        html, body { height: 100%; margin: 0; background: #0a0a0b; color: #e5e7eb; }
+        body { font-family: Inter, 'Noto Sans SC', system-ui, sans-serif; }
+        .pg-artifact-bar {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            background: #111827;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.25);
+            font-size: 13px;
+        }
+        .pg-artifact-bar a { color: #a5b4fc; text-decoration: none; }
+        .pg-artifact-bar span { color: #9ca3af; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        iframe { display: block; width: 100%; height: calc(100% - 40px); border: 0; background: #fff; }
+    </style>
+</head>
+<body>
+    <div class="pg-artifact-bar">
+        <a href="{% url 'nexus_core:home' %}">← Nexus</a>
+        <span>{{ post.title }}</span>
+    </div>
+    <iframe sandbox="allow-scripts" srcdoc="{{ post.body_html }}" title="{{ post.title }}"></iframe>
+</body>
+</html>

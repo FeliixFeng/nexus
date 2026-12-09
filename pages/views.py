@@ -1,0 +1,57 @@
+import mimetypes
+from pathlib import Path
+
+from django.conf import settings
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, render
+
+from .models import Post, Tag
+from .render import render_markdown
+
+# 只有这些类型内联预览；其余（svg/html/md/txt/json…）强制下载，避免同源执行脚本
+INLINE_CONTENT_TYPES = {'application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'}
+
+
+def briefing_list(request):
+    """简讯归档：按日期倒序"""
+    briefings = Post.objects.filter(kind='briefing').order_by('-date')
+    return render(request, 'pages/briefing_list.html', {'briefings': briefings})
+
+
+def page_list(request):
+    """全部发布：时间倒序 + 标签筛选"""
+    active_tag = (request.GET.get('tag') or '').strip()
+    posts = Post.objects.all().prefetch_related('tags')
+    if active_tag:
+        posts = posts.filter(tags__name=active_tag)
+    tags = Tag.objects.filter(posts__isnull=False).distinct()
+    return render(request, 'pages/page_list.html', {
+        'posts': posts.distinct(),
+        'tags': tags,
+        'active_tag': active_tag,
+    })
+
+
+def detail(request, slug):
+    """阅读页：Markdown 渲染 / artifact 沙箱 / 附件预览"""
+    post = get_object_or_404(Post, slug=slug)
+    context = {'post': post, 'body_html': render_markdown(post.body_md)}
+    if post.kind == 'artifact':
+        return render(request, 'pages/artifact.html', context)
+    return render(request, 'pages/detail.html', context)
+
+
+def media_file(request, path):
+    """媒体文件服务：生产 DEBUG=False 也能访问；非预览类型强制下载"""
+    root = Path(settings.MEDIA_ROOT).resolve()
+    target = (root / path).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        raise Http404('media not found')
+
+    content_type, _ = mimetypes.guess_type(target.name)
+    content_type = content_type or 'application/octet-stream'
+    response = FileResponse(target.open('rb'), content_type=content_type)
+    response['X-Content-Type-Options'] = 'nosniff'
+    if content_type not in INLINE_CONTENT_TYPES:
+        response['Content-Disposition'] = f'attachment; filename="{target.name}"'
+    return response

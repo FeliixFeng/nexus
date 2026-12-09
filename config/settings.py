@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     'blog',
     'links',
     'research',
-    'rss',
+    'pages',
 ]
 
 MIDDLEWARE = [
@@ -106,9 +106,3 @@ NEXUS_PIN = os.environ.get('NEXUS_PIN', '123456')
 
 # Nexus API Key (用于程序化管理内容)
 NEXUS_API_KEY = os.environ.get('NEXUS_API_KEY', '')
-
-RSS_HUB_URL = os.environ.get('RSS_HUB_URL', 'http://104.208.64.31:8080').rstrip('/')
-RSS_API_KEY = os.environ.get('RSS_API_KEY', '')
-LLM_API_KEY = os.environ.get('LLM_API_KEY', '')
-LLM_BASE_URL = os.environ.get('LLM_BASE_URL', '')
-LLM_MODEL = os.environ.get('LLM_MODEL', '')

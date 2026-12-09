@@ -4,7 +4,8 @@
 {% block title %}Nexus · FelixFeng{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/home.css' %}?v=20">
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v=21">
+<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
@@ -15,7 +16,7 @@
 
 <div class="hero-area">
     <h1 class="hero-name">Felix<span class="hero-name-accent">Feng</span></h1>
-    <p class="hero-subtitle">Developer · Student</p>
+    <p class="hero-subtitle">{% now "Y年n月j日" %}</p>
 </div>
 
 <div class="top-area" id="home-quote-area">
@@ -24,7 +25,54 @@
 
 <div class="home-main">
     <div class="home-grid">
-        <section class="home-card nx-card nx-enter">
+        <section class="home-card nx-card nx-enter home-span-2">
+            <div class="home-card-head">
+                <h2 class="nx-section-label">今日简讯</h2>
+                <a href="{% url 'pages:briefing_list' %}" class="view-all">全部 →</a>
+            </div>
+            {% if today_briefing %}
+            <a class="nx-row" href="{% url 'pages:detail' today_briefing.slug %}">
+                <div class="min-w-0 flex-1">
+                    <div class="pg-meta">
+                        <span class="pg-date">{{ today_briefing.date|date:"Y-m-d" }}</span>
+                        <span class="pg-badge pg-badge-briefing">{{ today_briefing.get_kind_display }}</span>
+                        <span class="pg-source">{{ today_briefing.get_source_display }}</span>
+                        {% if today_briefing.attachment %}<span class="pg-chip">附件</span>{% endif %}
+                    </div>
+                    <div class="nx-row-title">{{ today_briefing.title }}</div>
+                    {% if today_briefing.summary %}
+                    <div class="nx-row-desc line-clamp-2">{{ today_briefing.summary }}</div>
+                    {% endif %}
+                </div>
+            </a>
+            {% else %}
+            <p class="home-empty">今天还没有简讯</p>
+            {% endif %}
+        </section>
+
+        <section class="home-card nx-card nx-enter nx-delay-2">
+            <div class="home-card-head">
+                <h2 class="nx-section-label">最新发布</h2>
+                <a href="{% url 'pages:page_list' %}" class="view-all">全部 →</a>
+            </div>
+            <div class="home-list">
+                {% for post in latest_posts %}
+                <a class="nx-row" href="{% url 'pages:detail' post.slug %}">
+                    <div class="min-w-0 flex-1">
+                        <div class="pg-meta">
+                            <span class="pg-badge pg-badge-{{ post.kind }}">{{ post.get_kind_display }}</span>
+                            <span class="pg-date">{{ post.published_at|date:"m-d" }}</span>
+                        </div>
+                        <div class="nx-row-title truncate">{{ post.title }}</div>
+                    </div>
+                </a>
+                {% empty %}
+                <p class="home-empty">还没有发布内容</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="home-card nx-card nx-enter nx-delay-3">
             <div class="home-card-head">
                 <h2 class="nx-section-label">链接</h2>
                 <a href="{% url 'links:link_list' %}" class="view-all">全部 →</a>
@@ -43,43 +91,6 @@
                 </a>
                 {% empty %}
                 <p class="home-empty">暂无链接</p>
-                {% endfor %}
-            </div>
-        </section>
-
-        <section class="home-card nx-card nx-enter nx-delay-2">
-            <div class="home-card-head">
-                <h2 class="nx-section-label">进行中</h2>
-                <a href="{% url 'nexus_core:status_page' %}" class="view-all">状态 →</a>
-            </div>
-            <div class="home-list">
-                {% for item in now_items %}
-                <div class="nx-row">
-                    <span class="nx-icon">{{ item.icon }}</span>
-                    <p class="nx-row-title flex-1">{{ item.text }}</p>
-                </div>
-                {% empty %}
-                <p class="home-empty">暂无记录</p>
-                {% endfor %}
-            </div>
-        </section>
-
-        <section class="home-card nx-card home-span-2 nx-enter nx-delay-3">
-            <div class="home-card-head">
-                <h2 class="nx-section-label">里程碑</h2>
-                <a href="{% url 'nexus_core:status_page' %}" class="view-all">全部 →</a>
-            </div>
-            <div class="home-milestones">
-                {% for act in activities %}
-                <div class="nx-item">
-                    <span class="nx-icon">{{ act.icon|default:"📌" }}</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="nx-row-title">{{ act.text }}</div>
-                        <div class="nx-row-desc font-mono">{{ act.date_label }}</div>
-                    </div>
-                </div>
-                {% empty %}
-                <p class="home-empty col-span-full">暂无里程碑</p>
                 {% endfor %}
             </div>
         </section>

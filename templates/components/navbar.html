@@ -14,21 +14,13 @@
                class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
                 首页
             </a>
-            <a href="{% url 'rss:today' %}"
-               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if 'rss' in request.resolver_match.app_name|default:'' %}active{% endif %}">
-                资讯
+            <a href="{% url 'pages:briefing_list' %}"
+               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.app_name == 'pages' %}active{% endif %}">
+                简讯
             </a>
             <a href="{% url 'links:link_list' %}"
-               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if 'links' in request.resolver_match.app_name|default:'' %}active{% endif %}">
+               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.app_name == 'links' %}active{% endif %}">
                 链接
-            </a>
-            <a href="{% url 'nexus_core:status_page' %}"
-               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.url_name == 'status_page' %}active{% endif %}">
-                状态
-            </a>
-            <a href="{% url 'nexus_core:other_page' %}"
-               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.url_name == 'other_page' %}active{% endif %}">
-                其他
             </a>
 
             <div class="w-px h-4 bg-gray-700/50 mx-2"></div>
@@ -57,7 +49,7 @@
 </nav>
 
 <!-- 移动端底部导航栏 -->
-<nav id="mobile-tabbar" class="md:hidden fixed bottom-0 left-0 right-0 z-50 backdrop-blur-xl border-t safe-area-bottom" style="border-top-color: rgba(99, 102, 241, 0.15); background: rgba(10, 10, 20, 0.85);">
+<nav id="mobile-tabbar" class="md:hidden fixed bottom-0 left-0 right-0 z-50 backdrop-blur-xl border-t safe-area-bottom" style="border-bottom-color: rgba(99, 102, 241, 0.15); background: rgba(10, 10, 20, 0.85);">
     <div class="flex items-center justify-around h-14 px-2">
         <a href="{% url 'nexus_core:home' %}"
            class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if request.resolver_match.url_name == 'home' %}text-purple-400{% else %}text-gray-500{% endif %}">
@@ -66,33 +58,19 @@
             </svg>
             <span class="text-[10px]">首页</span>
         </a>
-        <a href="{% url 'rss:today' %}"
-           class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if 'rss' in request.resolver_match.app_name|default:'' %}text-purple-400{% else %}text-gray-500{% endif %}">
+        <a href="{% url 'pages:briefing_list' %}"
+           class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if request.resolver_match.app_name == 'pages' %}text-purple-400{% else %}text-gray-500{% endif %}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 20V5a2 2 0 00-2-2H7a2 2 0 00-2 2v15m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
             </svg>
-            <span class="text-[10px]">资讯</span>
+            <span class="text-[10px]">简讯</span>
         </a>
         <a href="{% url 'links:link_list' %}"
-           class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if 'links' in request.resolver_match.app_name|default:'' %}text-purple-400{% else %}text-gray-500{% endif %}">
+           class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if request.resolver_match.app_name == 'links' %}text-purple-400{% else %}text-gray-500{% endif %}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
             </svg>
             <span class="text-[10px]">链接</span>
-        </a>
-        <a href="{% url 'nexus_core:status_page' %}"
-           class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if request.resolver_match.url_name == 'status_page' %}text-purple-400{% else %}text-gray-500{% endif %}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-            <span class="text-[10px]">状态</span>
-        </a>
-        <a href="{% url 'nexus_core:other_page' %}"
-           class="tab-item flex flex-col items-center justify-center gap-0.5 flex-1 py-1 rounded-lg transition-all {% if request.resolver_match.url_name == 'other_page' %}text-purple-400{% else %}text-gray-500{% endif %}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
-            </svg>
-            <span class="text-[10px]">其他</span>
         </a>
     </div>
 </nav>

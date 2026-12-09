@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.title }} · Nexus{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <article class="pg-article">
+        <header class="pg-head">
+            <div class="pg-meta">
+                <span class="pg-badge pg-badge-{{ post.kind }}">{{ post.get_kind_display }}</span>
+                {% if post.date %}<span class="pg-date">{{ post.date|date:"Y-m-d" }}</span>{% else %}
+                <span class="pg-date">{{ post.published_at|date:"Y-m-d" }}</span>{% endif %}
+                <span class="pg-source">{{ post.get_source_display }}</span>
+                {% for tag in post.tags.all %}{% if tag.name != post.get_kind_display %}<span class="pg-chip">{{ tag.name }}</span>{% endif %}{% endfor %}
+            </div>
+            <h1 class="pg-title">{{ post.title }}</h1>
+            {% if post.summary %}<p class="pg-lead">{{ post.summary }}</p>{% endif %}
+        </header>
+
+        {% if post.attachment %}
+        <section class="pg-attachment">
+            {% if post.attachment_ext == 'pdf' %}
+            <iframe src="{{ post.attachment.url }}" title="{{ post.title }}"></iframe>
+            {% elif post.attachment_ext == 'png' or post.attachment_ext == 'jpg' or post.attachment_ext == 'webp' or post.attachment_ext == 'gif' %}
+            <img src="{{ post.attachment.url }}" alt="{{ post.title }}">
+            {% endif %}
+            <a class="pg-attachment-link" href="{{ post.attachment.url }}" target="_blank" rel="noopener noreferrer">
+                {{ post.attachment_name }} ↗
+            </a>
+        </section>
+        {% endif %}
+
+        <div class="pg-body">{{ body_html|safe }}</div>
+    </article>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 图片加载失败时降级为文字占位，不留破图（兼顾「已失败」与「之后失败」两种时序）
+    (function () {
+        function markMissing(img) {
+            var note = document.createElement('span');
+            note.className = 'pg-img-missing';
+            note.textContent = '图片未提供：' + (img.getAttribute('alt') || '未命名');
+            img.replaceWith(note);
+        }
+        document.querySelectorAll('.pg-body img').forEach(function (img) {
+            if (img.complete && img.naturalWidth === 0) {
+                markMissing(img);
+                return;
+            }
+            img.addEventListener('error', function () { markMissing(img); });
+        });
+    })();
+</script>
+{% endblock %}

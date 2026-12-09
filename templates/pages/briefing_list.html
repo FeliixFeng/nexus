@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}简讯 · Nexus{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <header class="page-header nx-enter">
+        <p class="page-kicker">Briefings</p>
+        <h1>简讯</h1>
+        <div class="page-rule"></div>
+    </header>
+
+    <div class="pg-list">
+        {% for b in briefings %}
+        <a href="{% url 'pages:detail' b.slug %}" class="nx-card block group nx-enter">
+            <div class="pg-meta">
+                <span class="pg-date">{{ b.date|date:"Y-m-d" }}</span>
+                <span class="pg-badge pg-badge-briefing">{{ b.get_kind_display }}</span>
+                <span class="pg-source">{{ b.get_source_display }}</span>
+                {% if b.attachment %}<span class="pg-chip">附件</span>{% endif %}
+            </div>
+            <div class="nx-card-title group-hover:text-indigo-300 transition-colors">{{ b.title }}</div>
+            {% if b.summary %}
+            <div class="nx-card-desc line-clamp-2">{{ b.summary }}</div>
+            {% endif %}
+        </a>
+        {% empty %}
+        <p class="nx-empty">还没有简讯</p>
+        {% endfor %}
+    </div>
+
+    <p class="pg-foot"><a href="{% url 'pages:page_list' %}">全部发布 →</a></p>
+</div>
+{% endblock %}

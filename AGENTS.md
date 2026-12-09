@@ -1,12 +1,13 @@
 # AGENTS.md — Nexus 项目指南
 
 > 本文件供 AI 阅读。本项目 AI 全权管理；**只用主工作区** `~/code/project/nexus`，不使用 git worktree。  
-> 基线需求见 `specs/2026-09-20-nexus-baseline-v1.md`（已批准）。
+> 当前权威规格见 `specs/2026-12-09-publish-channel.md`（AI 发布通道 + 「今天」首页）。
 
 ## 项目简介
 
-Nexus 是**个人聚合门户**：常用链接、个人状态、关于/设置收纳。  
-**不是博客站、不是笔记仓库**；笔记写作以本地为准，站上基线不做笔记产品。
+Nexus 是 **AI 往上发布、人只负责看的个人站**：简讯、报告页面、小工具由 AI 通过发布接口放上来，他只打开看。  
+**不是博客站、不是笔记仓库**；笔记写作以 Obsidian 为准，日记/任务归小雨，站上只做展示和渲染层。  
+判断功能该不该留：**能不能由 AI 自动喂数据？** 不能且要人定期手改的，不做。
 
 ## 技术栈
 
@@ -25,7 +26,7 @@ Nexus 是**个人聚合门户**：常用链接、个人状态、关于/设置收
 | `ivory` | 生产应用（Nexus/Docker） | `ssh ivory`（admin@Tailscale `100.116.123.86`） | Mac 需在 Tailscale 网内 |
 | `lunar` | 海外抓取端（RSS 相关） | `ssh lunar`（feng@104.208.64.31，密钥 `~/.ssh/lunar.pem`） | 注意别名是 **lunar** 不是 luna |
 
-lunar 上 RSS 服务（**上游 Phase 1 已定稿 `0.4.1`，先只更文档、不开下游开发**）：
+lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不再消费 hub；lunar 上的 rss-hub 服务本身保留**）：
 
 - 代码仓库：`https://github.com/FeliixFeng/rss-hub`（**public**；`.env`/`data/` 不入库）
 - 路径 `/home/feng/app/rss-hub`（systemd `rss-hub`，端口 **8080**）
@@ -34,7 +35,8 @@ lunar 上 RSS 服务（**上游 Phase 1 已定稿 `0.4.1`，先只更文档、�
 - 认证：请求头 `X-API-Key`，key 在远端 `/home/feng/app/rss-hub/.env`（`RSS_API_KEY`，不入库）
 - 已启用 6 源（量子位/HN/InfoQ/少数派/阮一峰/GitHub Blog）；其余 6 源 `enabled=false` 保留在 `feeds.toml`
 - 下游约定（冻结）：每日 1～2 次 `since` 增量、按 `id` 幂等入库、**禁止再抓文章 url**、hub 只留 30 天
-- 实际轮询：hub 自轮询 `POLL_INTERVAL=3600s`（约每小时）；ivory 已挂 root cron **每天 06:00** `docker exec nexus python manage.py pull_and_process --llm >> /vol1/apps/nexus/data/pull.log 2>&1`（2026-09-30 装，root 下免 sudo 直连 docker，已模拟验证 exit=0）
+- 实际轮询：hub 自轮询 `POLL_INTERVAL=3600s`（约每小时）
+- **待清理**：ivory 上 root cron **每天 06:00** `docker exec nexus python manage.py pull_and_process --llm >> /vol1/apps/nexus/data/pull.log 2>&1`（2026-09-30 装）调用已删除的 `rss` 命令，**下次部署时必须移除**（2026-12-09 本轮未动线上）
 - 日增量尚未用真实多日数据钉死（存量快照约 67）；以消费者 `since` 返回的 `count` 为准
 - 调试：`ssh lunar` 后 `systemctl status rss-hub`；改 `feeds.toml` 后 `POST /api/v1/sources/reload` 或 restart
 
@@ -61,46 +63,46 @@ lunar 上 RSS 服务（**上游 Phase 1 已定稿 `0.4.1`，先只更文档、�
 - frpc：ivory `nexus-frpc.service`，代理 `ivory-nexus` 18000→18000
 - 旧 ali1 服务已 stop+disable；数据在 `/data/app/nexus/` 备份
 
-## 信息架构（基线）
+## 信息架构（2026-12-09 起）
 
-一级导航仅：**首页 · 资讯 · 链接 · 状态 · 其他**（桌面顶栏 + 移动底栏同序）
+一级导航仅：**首页 · 简讯 · 链接**（桌面顶栏 + 移动底栏同序）
 
 | 页面 | 路由 | 模板 |
 |------|------|------|
-| 首页 | `/` | `nexus_core/home.html` |
-| 资讯 | `/rss/` | `rss/today.html` 等 |
+| 首页「今天」 | `/` | `nexus_core/home.html` |
+| 简讯列表 | `/briefings/` | `pages/briefing_list.html` |
+| 全部发布 | `/pages/` | `pages/page_list.html` |
+| 阅读页 | `/p/<slug>/` | `pages/detail.html`（artifact 用 `pages/artifact.html`） |
 | 链接 | `/links/` | `links/list.html` |
-| 状态 | `/status/` | `nexus_core/status.html` |
-| 其他 | `/other/` | `nexus_core/other.html` |
+| 发布接口 | `POST /api/publish/` | `pages/api_views.publish` |
+| 媒体文件 | `/media/<path>` | `pages.views.media_file` |
 
-资讯（Feed）：`/rss/` = **今天**（最新一期日报，打开即读，不再先过列表）；`/rss/brief/` 存档索引（按天倒序紧凑行） · `/rss/brief/<day>/` 指定某天 · `/rss/article/<hub_id>/` 站内阅读页 · `/rss/lab/` 打开方式试验台（仅 PIN 可见）。原 精选/待读/全部 三列表已于 2026-09-30 下线；30 天日报平铺列表已于 2026-11-29 下线（改为「今天 + 存档」两层）。  
-入口控量：源层 `points=200`（lunar `feeds.toml`）+ ivory 每源每日限额（InfoQ=3/量子位=3/少数派=2，其余不限）→ 约 20 条/天；条目 7 天清理，日报永久堆叠。  
-**列表阅读策略（2026-11-29 修订）**：条目默认进**站内阅读页**（正文用 `FeedItem.body` 全文，`render_body` 渲染），阅读页里「阅读原文 ↗」才是出站次要入口；列表不再给每条挂「阅读全文」按钮。已读状态存 `localStorage: nexus_read_v1`，只在列表弱化标题，不做服务端同步。  
-数据链路：lunar rss-hub（Phase 1 冻结 `0.4.1`）`since` 增量 → `FeedItem` 幂等入库 + 限额 → 智谱 `glm-4-flash` **单次生成日报**（Markdown 直出；智谱 1301 内容过滤触发时自动去 excerpt 重试，再失败降级纯标题列表；漏写条目由代码按领域回填保证 100% 覆盖）；正文 `render_body` 智能分段/Markdown 渲染。  
-**已知短板（待办）**：LLM 写的条目说明多为「标题中文翻译」，信息增量≈0；hub 不返回 score/评论数，所以排序信号只有来源与时间。见 `specs/2026-11-29-mobile-reading.md`。
-**产品面不暴露：** 笔记/阅读、监控、科研。相关 app 可休眠。
+- 全部发布列表从首页「最新发布」和简讯页进入，不占一级导航。
+- 简讯只有小月推的深度简讯一种；RSS 快资讯日报已于 2026-12-09 整条删除（app、路由、模板、导航、cron、数据）。
+- 首页不再有手动维护的进行中/里程碑：`NowItem`/`Activity` 模型与数据已删，`/status/`、`/other/`、`/now/` 页面已删。
+- **产品面不暴露：** 笔记/阅读（blog）、科研（research）、监控（monitor）。相关 app 休眠。
 
 ## 项目结构
 
 ```text
 nexus/
-├── specs/                     # 需求/设计（基线 v1 + RSS 架构）
+├── specs/                     # 需求/设计（权威规格）
 ├── config/                    # settings / urls
-├── nexus_core/                # 壳 + Home + Status + Other
+├── nexus_core/                # 壳 + 首页「今天」+ PIN + 图标代理
+├── pages/                     # AI 发布：Post/Tag、发布接口、简讯/发布/阅读页、媒体服务
 ├── links/                     # 入口链接
-├── rss/                       # 资讯：hub+LLM 已接入，列表新标签读原文
-├── blog/                      # 休眠：可分享详情能力，不进导航
+├── blog/                      # 休眠，不进导航
 ├── research/                  # 休眠
 ├── monitor/                   # agent 脚本，无产品 UI
 ├── templates/
 │   ├── base.html
 │   ├── components/navbar.html
-│   ├── nexus_core/            # home, status, other
-│   ├── rss/                   # today, unread, stream, brief, article, lab, _shell
+│   ├── nexus_core/            # home
+│   ├── pages/                 # briefing_list, page_list, detail, artifact
 │   └── links/
 ├── static/css/base.css        # 设计 token + 全局
-├── static/css/rss.css         # 资讯页局部样式
-└── specs/2026-09-20-nexus-baseline-v1.md
+├── static/css/pages.css       # 阅读页排版
+└── specs/2026-12-09-publish-channel.md
 ```
 
 ## 数据
@@ -110,13 +112,16 @@ nexus/
 - **禁止** Mac ↔ ivory 同步 `db.sqlite3` / `nexus.env` / `.env`
 - 配置：本地 `.env`；生产 `data/nexus.env`（挂载为容器 `/app/.env`）
 - 可选后续：ali1 MySQL 新建库；基线不做
-- 核心表：`Link`、`NowItem`、`Activity`；表结构可改
+- 核心表：`Link`、`pages.Post`、`pages.Tag`；表结构可改
+- 发布正文（Markdown / 单文件 HTML）存数据库；附件存 `media/pages/YYYY/MM/`，由 `/media/<path>` 提供（生产 `DEBUG=False` 也能访问）
+- `rss_*` 表为历史残留，app 已删除，不再使用
 - **链接图标**：`Link.icon_file` 存 `static/icons/links/` 下文件名（如 `github.svg`）；优先本地图标，空则用 `icon` 字符 emoji。新增服务：把图标放进该目录并写 `icon_file`，**不要**运行时外网拉取
 
 ## 权限
 
 - 浏览免登录；编辑用 6 位 PIN（cookie/session）
-- API：PIN 或 `X-Nexus-Key`
+- API：PIN 或 `X-Nexus-Key`；发布接口 `POST /api/publish/` 同此认证，key 只存 AI 侧，不进 git、不进页面
+- 媒体服务：`pdf/png/jpg/webp/gif` 内联，其余强制下载 + `nosniff`；artifact 用 `sandbox` iframe 隔离
 
 ## 样式基线
 
@@ -143,7 +148,7 @@ rsync -avz \
 ssh ivory 'cd /vol1/apps/nexus && sudo docker compose up -d --build'
 ```
 
-6. 验收：`https://felixfeng.online/` 与 `/links/` `/status/` `/other/`
+6. 验收：`https://felixfeng.online/` 与 `/briefings/` `/pages/` `/links/`；部署时先移除 ivory 的 06:00 `pull_and_process` cron
 
 ## 本地开发
 
@@ -163,9 +168,10 @@ ali1 nginx 改回 `127.0.0.1:8000` 并 `systemctl start nexus.service`（旧目�
 | 事项 | 规则 |
 |------|------|
 | 工作区 | 仅主工作区 |
-| 导航 | 五项（含资讯），改 IA 必须改本文件 + spec |
-| 数据库 | 基线 SQLite |
-| 笔记 | 基线无产品入口 |
-| 资讯 | 已接 hub + LLM 单次日报（06:00 cron 自动跑，失败降级）；入口控量 HN≥200 + 中文源限额；列表新标签读原文 + 站内详情兜底 |
-| 监控/科研 | 基线无 UI |
+| 导航 | 三项（首页·简讯·链接），改 IA 必须改本文件 + spec |
+| 数据库 | SQLite；正文存库，附件存 `media/` |
+| 笔记 | 无产品入口（Obsidian 为准） |
+| 发布 | `POST /api/publish/`，`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；单文件 ≤20MB，扩展名白名单 pdf/png/jpg/webp/gif/svg/html/md/txt/json |
+| 资讯 | RSS 日报线已于 2026-12-09 删除，不再恢复 |
+| 监控/科研 | 无 UI |
 | push | 用户明确要求或验收通过后的代码批次 |
