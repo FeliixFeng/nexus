@@ -85,15 +85,23 @@ Body: multipart/form-data 或 JSON
   pinned      true/false
   attachment  附件文件
   body_file   正文文件（.md/.txt → body_md；.html → body_html）
+  images      正文图片，可重复传多个（兼容字段名 image，等价合并）
+              仅 png/jpg/jpeg/webp/gif，单文件 ≤ 20MB，最多 10 张
 
-返回 200: {"ok": true, "slug": "...", "url": "/p/<slug>/", "created": true|false}
+返回 200: {"ok": true, "slug": "...", "url": "/p/<slug>/", "created": true|false,
+          "images": [{"name": "chip.jpg", "url": "/media/pages/2026/12/<slug>/chip.jpg"}]}
 ```
 
 规则：
 
 - **覆盖语义**：briefing 按 `date` upsert（slug 由日期派生）；其余按 `slug` upsert。重复发布覆盖更新，不产生重复卡片；`created_at` 保留，`updated_at` 刷新。
 - **校验**：kind 白名单；title 非空；slug 必须是合法 slug；kind 与正文形态匹配（briefing/page 要 `body_md`，artifact 要 `body_html`，file 要 `attachment`）。
-- **上传限制**：单文件 ≤ 20MB；扩展名白名单 `pdf png jpg webp gif svg html md txt json`。
+- **上传限制**：单文件 ≤ 20MB；扩展名白名单 `pdf png jpg webp gif svg html md txt json`。正文图片 `images` 另有约束：只允许 `png jpg jpeg webp gif`、最多 10 张；超限 400、超 20MB 413，且**先全部校验再落盘**，被拒时不建记录、不写文件。
+- **图片存储与替换**：图片存到 `pages/YYYY/MM/<slug>/<basename>`（basename 取原文件名并清洗为安全字符）；同 slug 同文件名重复发布会先删除旧文件再保存，URL 稳定、不产生 `_1` 后缀。保存后把正文里指向这些图片的引用替换为 `/media/<保存路径>`：
+  - `{{image:chip.jpg}}` 占位符；
+  - Markdown 图片语法 `![...](chip.jpg)` 的 URL 部分（按 basename 匹配）；
+  - 带目录的相对路径（`images/chip.jpg`、`images-2026-12-10/chip.jpg`、`./chip.jpg`）全局替换。
+  未匹配的引用保持原样；正文里普通提及文件名（非图片语法/非带目录路径）不替换。
 - **鉴权失败**返回 403；校验失败 400；超限 413。
 - key 只存在 AI 侧配置，不进 git、不进公开页面。
 
@@ -108,7 +116,7 @@ Body: multipart/form-data 或 JSON
 - **全站主题（2026-12-09 改版）**：纸面浅色为默认、可切夜间，导航栏（桌面）/顶部栏（手机）右侧的「月亮＋夜间 / 太阳＋日间」胶囊按钮切换，状态存 `localStorage: nexus_reading_theme` 并在首屏绘制前应用；全站页面统一跟随（`static/css/theme.css` + `static/js/theme.js`）。
 - **阅读排版**：正文 16.5–17px、行高 1.8、桌面正文宽 740px（`static/css/reading.css`）。
 - **阅读页渐进增强**（`static/js/reading.js`，不改数据库正文）：头部只留「类型 · 日期 · 来源」一行，观察窗口/目的/相关性标注收进可展开 details；今日导读转三张卡片并从原句提取数字标签；目录转可点击侧栏（手机为顶部横条）+ 阅读进度 + 当前章节高亮；`值得看/可以了解/不用管` 彩色徽标；`本期判断/本期最终判断` 引用块；表格在手机降级为卡片列表；附录来源重排为脚注（显示来源名，不裸露 URL）；长章节可折叠，附录默认折叠。
-- **正文图片**：Markdown 里的图片必须是可访问的绝对 URL（http/https），或作为 `attachment` 上传后用 `/media/...` 地址。**相对路径（如 `images/x.jpg`）在站内无法解析**，发布前应去掉或改成绝对地址；阅读页对加载失败的图片降级为文字占位。
+- **正文图片（多图上传，2026-12-10 起）**：发布时用 `images`（可重复）上传正文图片，接口保存到 `pages/YYYY/MM/<slug>/` 并把正文引用替换为 `/media/...`；支持 `{{image:name}}`、Markdown 图片语法里的裸文件名、以及 `images/xxx.jpg`、`./xxx.jpg` 这类相对路径。外链仍可用绝对 URL（http/https）。未匹配的引用保持原样，阅读页对加载失败的图片降级为文字占位。
 - **搜索**：`/search/?q=关键词`，公开可读，匹配标题 / 导读 / `body_md` / `body_html`（`icontains`），不做全文索引。
 
 ## 6. 首页「今天」
