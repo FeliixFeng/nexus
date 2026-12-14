@@ -130,7 +130,7 @@ nexus/
 - Token 见 `static/css/base.css` `:root`
 - 强调色靛蓝系；卡片/导航/间距统一用 token 与 `.page-shell` 等全局类
 - 禁止每页另起一套设计语言
-- 全站主题：`static/css/theme.css` + `static/js/theme.js`，纸面（浅色）默认、夜间保留原深色；导航栏/移动顶栏的胶囊按钮切换，`localStorage: nexus_reading_theme`，`base.html` 首屏前应用避免闪烁。新增页面只需用既有 token/组件，纸面样式会自动覆盖
+- 全站主题：`static/css/theme.css` + `static/js/theme.js`，深色为默认、可切纸面（浅色）；导航栏/移动顶栏的圆形图标按钮切换，`localStorage: nexus_reading_theme`，`base.html` 首屏前应用避免闪烁。新增页面只需用既有 token/组件，纸面样式会自动覆盖
 - 阅读页（`/p/<slug>/`）：`static/css/reading.css` + `reading.js`；正文宽 740px；目录/导读卡片/徽标/表格卡片化/来源脚注为渐进增强，**不写数据库正文**，不动发布接口
 - 个性化：`localStorage` 键 `nexus_quote_off`、`nexus_reduced_motion`、`nexus_reading_theme`
 - **改 `static/` 下任何 CSS/JS 后必须 bump 模板里的 `?v=`**（`?v=2` → `?v=3`）：手机浏览器会长期缓存旧文件，曾出现新 HTML + 旧 CSS 导致底部图标失去尺寸撑满屏幕；同时把 `static/sw.js` 的 `CACHE_NAME` 加一

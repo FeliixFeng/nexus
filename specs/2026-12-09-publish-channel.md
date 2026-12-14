@@ -89,7 +89,10 @@ Body: multipart/form-data 或 JSON
               仅 png/jpg/jpeg/webp/gif，单文件 ≤ 20MB，最多 10 张
 
 返回 200: {"ok": true, "slug": "...", "url": "/p/<slug>/", "created": true|false,
-          "images": [{"name": "chip.jpg", "url": "/media/pages/2026/12/<slug>/chip.jpg"}]}
+          "replaced": true|false, "render_ok": true,
+          "warnings": ["正文引用了未上传的图片：missing.jpg"],
+          "images": [{"name": "chip.jpg", "url": "/media/pages/2026/12/<slug>/chip.jpg"}],
+          "request_id": "3f2a9c1b7d4e"}
 ```
 
 规则：
@@ -104,6 +107,26 @@ Body: multipart/form-data 或 JSON
   未匹配的引用保持原样；正文里普通提及文件名（非图片语法/非带目录路径）不替换。
 - **鉴权失败**返回 403；校验失败 400；超限 413。
 - key 只存在 AI 侧配置，不进 git、不进公开页面。
+### 4.1 契约自描述（GET 同路径）
+
+`GET /api/publish/` 返回契约 JSON（`version` / `required` / `optional` / `limits` / `image_types` / `image_ref_styles` / `markdown_contract` / `example_curl`），调用方不需要额外文档即可接入。字段不合规时 POST 返回 400，带 `missing` 列表与 `contract: "GET /api/publish/"`，`request_id` 同时写进服务端日志，便于按号排查。
+
+### 4.2 成功判定
+
+- `ok: true`：落库、落文件都成功；
+- `render_ok: true`：发布后自检通过（正文能渲染、已上传图片文件都在）；
+- `warnings`：不影响发布的问题（未匹配图片、缺 `summary`、briefing 缺「## 今日导读」）；
+- `created` / `replaced`：新建还是覆盖同 `date`/`slug` 的旧版本。同一天多次上传只保留最新一份，不留历史版本。
+
+### 4.3 Markdown 最小骨架（UI 依赖，违反只降级不报错）
+
+- 徽标词表固定：`值得看` / `可以了解` / `不用管`；
+- 判断段以 `本期判断：` / `本期最终判断：` 开头（可加粗）；
+- 导读章节写 `## 今日导读`，三条 `**1. 标题。** 正文`；
+- 来源章节写 `## 附录 …`，每行 `- 事件：来源，日期，URL`；
+- 图片引用写 `images/a.jpg`、`./a.jpg`、`![](a.jpg)` 或 `{{image:a.jpg}}`；
+- 单次请求总量 ≤ 24MB（nginx 上限 25MB），单图 ≤ 20MB、最多 10 张。
+
 
 ## 5. 渲染与安全
 
@@ -113,7 +136,7 @@ Body: multipart/form-data 或 JSON
   - `pdf/png/jpg/webp/gif` 内联预览；
   - 其余（`svg/html/md/txt/json`）强制 `Content-Disposition: attachment`，避免上传的 SVG/HTML 在主站同源执行脚本；
   - 一律带 `X-Content-Type-Options: nosniff`，路径做越界校验。
-- **全站主题（2026-12-09 改版）**：纸面浅色为默认、可切夜间，导航栏（桌面）/顶部栏（手机）右侧的「月亮＋夜间 / 太阳＋日间」胶囊按钮切换，状态存 `localStorage: nexus_reading_theme` 并在首屏绘制前应用；全站页面统一跟随（`static/css/theme.css` + `static/js/theme.js`）。
+- **全站主题（2026-12-09 改版）**：深色为默认、可切纸面（浅色），导航栏（桌面）/顶部栏（手机）右侧的圆形图标按钮（月亮/太阳）切换，状态存 `localStorage: nexus_reading_theme` 并在首屏绘制前应用；全站页面统一跟随（`static/css/theme.css` + `static/js/theme.js`）。
 - **阅读排版**：正文 16.5–17px、行高 1.8、桌面正文宽 740px（`static/css/reading.css`）。
 - **阅读页渐进增强**（`static/js/reading.js`，不改数据库正文）：头部只留「类型 · 日期 · 来源」一行，观察窗口/目的/相关性标注收进可展开 details；今日导读转三张卡片并从原句提取数字标签；目录转可点击侧栏（手机为顶部横条）+ 阅读进度 + 当前章节高亮；`值得看/可以了解/不用管` 彩色徽标；`本期判断/本期最终判断` 引用块；表格在手机降级为卡片列表；附录来源重排为脚注（显示来源名，不裸露 URL）；长章节可折叠，附录默认折叠。
 - **正文图片（多图上传，2026-12-10 起）**：发布时用 `images`（可重复）上传正文图片，接口保存到 `pages/YYYY/MM/<slug>/` 并把正文引用替换为 `/media/...`；支持 `{{image:name}}`、Markdown 图片语法里的裸文件名、以及 `images/xxx.jpg`、`./xxx.jpg` 这类相对路径。外链仍可用绝对 URL（http/https）。未匹配的引用保持原样，阅读页对加载失败的图片降级为文字占位。

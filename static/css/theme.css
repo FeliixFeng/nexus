@@ -46,30 +46,34 @@ html[data-reading-theme='dark'] {
     color-scheme: dark;
 }
 
-/* ---------------- 主题切换按钮 ---------------- */
+/* ---------------- 主题切换按钮（圆形图标，全站统一） ---------------- */
 .theme-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 13px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    flex: 0 0 auto;
+    box-sizing: border-box;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
     color: var(--color-gray-300, #d1d5db);
-    font-size: 12.5px;
-    line-height: 1;
-    white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .theme-toggle:hover {
     color: #fff;
     border-color: rgba(165, 180, 252, 0.5);
-    background: rgba(99, 102, 241, 0.14);
+    background: rgba(99, 102, 241, 0.16);
+}
+
+.theme-toggle:active {
+    transform: scale(0.96);
 }
 
 .theme-toggle:focus-visible {
@@ -78,12 +82,12 @@ html[data-reading-theme='dark'] {
 }
 
 .theme-toggle .theme-icon {
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
 }
 
-/* 纸面下按钮：浅底深字，与页面一致 */
+/* 纸面下按钮：浅底深线，与页面一致 */
 html[data-reading-theme='paper'] .theme-toggle {
     border-color: var(--rd-line);
     background: var(--rd-paper);
@@ -96,25 +100,9 @@ html[data-reading-theme='paper'] .theme-toggle:hover {
     background: var(--rd-accent-soft);
 }
 
-/* 只显示「将要切换到的」那个图标：纸面显示月亮，夜间显示太阳 */
+/* 只显示「将要切换到的」那个图标：深色显示太阳，纸面显示月亮 */
 html[data-reading-theme='paper'] .theme-icon-sun { display: none; }
 html[data-reading-theme='dark'] .theme-icon-moon { display: none; }
-
-/* 手机顶栏：圆形图标按钮（无文字，40px 触控区） */
-.theme-toggle-round {
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
-    padding: 0;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    box-sizing: border-box;
-}
-
-.theme-toggle-round .theme-icon {
-    width: 18px;
-    height: 18px;
-}
 
 /* ---------------- 纸面：页面骨架 ---------------- */
 html[data-reading-theme='paper'] body {

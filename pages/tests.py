@@ -169,6 +169,72 @@ class PublishImagesTests(TestCase):
         self.assertFalse(Post.objects.filter(slug='big-image').exists())
         self.assertEqual(self.media_snapshot(), before, '超限时不应落任何文件')
 
+    def test_contract_endpoint(self):
+        resp = self.client.get('/api/publish/')
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data['endpoint'], 'POST /api/publish/')
+        self.assertTrue(data['version'])
+        self.assertEqual(data['limits']['images_max'], 10)
+        self.assertIn('值得看', data['markdown_contract']['badges'])
+        self.assertTrue(data['request_id'])
+
+    def test_missing_fields_point_to_contract(self):
+        resp = self.publish({'kind': 'page', 'slug': 'only-slug', 'title': ''})
+        self.assertEqual(resp.status_code, 400)
+        data = resp.json()
+        self.assertIn('title', data['missing'])
+        self.assertEqual(data['contract'], 'GET /api/publish/')
+        self.assertTrue(data['request_id'])
+
+    def test_render_ok_and_replaced_flags(self):
+        body = '## 今日导读\n\n**1. 一条。** 内容。\n'
+        first = self.publish({
+            'kind': 'briefing', 'date': '2026-12-14', 'title': '第 9 期',
+            'summary': '导读', 'body_md': body,
+        })
+        self.assertEqual(first.status_code, 200)
+        d1 = first.json()
+        self.assertTrue(d1['created'])
+        self.assertFalse(d1['replaced'])
+        self.assertTrue(d1['render_ok'])
+        self.assertEqual(d1['warnings'], [])
+
+        second = self.publish({
+            'kind': 'briefing', 'date': '2026-12-14', 'title': '第 9 期（改）',
+            'summary': '导读', 'body_md': body,
+        })
+        d2 = second.json()
+        self.assertFalse(d2['created'])
+        self.assertTrue(d2['replaced'])
+        self.assertEqual(Post.objects.filter(kind='briefing').count(), 1)
+
+    def test_unmatched_image_ref_is_warning_not_error(self):
+        resp = self.publish(
+            {'slug': 'partial-images', 'body_md': '![a](images/missing.jpg)'},
+            {'images': [image('chip.jpg')]},
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertTrue(data['ok'])
+        self.assertTrue(data['render_ok'])
+        self.assertTrue(any('missing.jpg' in w for w in data['warnings']))
+
+    def test_total_request_size_rejected(self):
+        before = self.media_snapshot()
+        with mock.patch('pages.api_views.MAX_TOTAL_BYTES', 10):
+            resp = self.publish(
+                {'slug': 'too-total', 'body_md': 'x'},
+                {'images': [image('a.jpg')]},
+            )
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(Post.objects.filter(slug='too-total').exists())
+        self.assertEqual(self.media_snapshot(), before)
+
+    def test_method_not_allowed(self):
+        resp = self.client.put('/api/publish/')
+        self.assertEqual(resp.status_code, 405)
+
     def test_json_publish_unchanged(self):
         from django.test import Client
 

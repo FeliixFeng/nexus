@@ -9,6 +9,6 @@ urlpatterns = [
     path('pages/', views.page_list, name='page_list'),
     path('search/', views.search, name='search'),
     path('p/<slug:slug>/', views.detail, name='detail'),
-    path('api/publish/', api_views.publish, name='publish'),
+    path('api/publish/', api_views.publish_endpoint, name='publish'),
     path('media/<path:path>', views.media_file, name='media_file'),
 ]

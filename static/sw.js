@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-v4';
+const CACHE_NAME = 'nexus-v5';
 const STATIC_ASSETS = [
     '/',
     '/static/favicon.svg',

@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta id="theme-color-meta" name="theme-color" content="#f4f1e9">
+    <meta id="theme-color-meta" name="theme-color" content="#030712">
     <script>
-        // 主题：纸面（浅色）为默认，夜间可选；在首屏绘制前应用，避免刷新闪烁
+        // 主题：深色为默认，可切纸面；在首屏绘制前应用，避免刷新闪烁
         (function () {
-            var theme = 'paper';
+            var theme = 'dark';
             try {
-                theme = localStorage.getItem('nexus_reading_theme') || 'paper';
+                theme = localStorage.getItem('nexus_reading_theme') || 'dark';
             } catch (e) {}
             document.documentElement.setAttribute('data-reading-theme', theme === 'dark' ? 'dark' : 'paper');
             var meta = document.getElementById('theme-color-meta');
@@ -66,7 +66,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=20260930b">
     <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20260930b">
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=3">
     
     {% block extra_css %}{% endblock %}
 </head>
