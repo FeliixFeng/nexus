@@ -20,6 +20,13 @@ class PostQuerySet(models.QuerySet):
     def public(self):
         return self.filter(deleted_at__isnull=True, status='published')
 
+    def ordered_by_display(self):
+        # order by effective date: briefing date, else published_at date
+        from django.db.models.functions import Coalesce, TruncDate
+        return self.annotate(
+            display_on=Coalesce('date', TruncDate('published_at'))
+        ).order_by('-display_on', '-published_at')
+
 
 class Post(models.Model):
     """AI 发布的内容：简讯 / 页面 / 小工具 / 文件"""
@@ -72,6 +79,13 @@ class Post(models.Model):
     def attachment_ext(self) -> str:
         name = self.attachment_name
         return name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+
+    @property
+    def display_date(self):
+        # briefing: date; others: local date of published_at
+        if self.date:
+            return self.date
+        return timezone.localtime(self.published_at).date()
 
     @property
     def reading_minutes(self) -> int:

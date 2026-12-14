@@ -34,7 +34,7 @@
         <a href="{% url 'pages:detail' post.slug %}" class="nx-card block group nx-enter">
             <div class="pg-meta">
                 <span class="pg-badge pg-badge-{{ post.kind }}">{{ post.get_kind_display }}</span>
-                <span class="pg-date">{{ post.published_at|date:"Y-m-d" }}</span>
+                <span class="pg-date">{{ post.display_date|date:"Y-m-d" }}</span>
                 <span class="pg-source">{{ post.get_source_display }}</span>
                 {% if post.attachment %}<span class="pg-chip">附件</span>{% endif %}
                 {% for tag in post.tags.all %}{% if tag.name != post.get_kind_display %}<span class="pg-chip">{{ tag.name }}</span>{% endif %}{% endfor %}

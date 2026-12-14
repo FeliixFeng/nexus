@@ -107,6 +107,10 @@ Body: multipart/form-data 或 JSON
   - Markdown 图片语法 `![...](chip.jpg)` 的 URL 部分（按 basename 匹配）；
   - 带目录的相对路径（`images/chip.jpg`、`images-2026-12-10/chip.jpg`、`./chip.jpg`）全局替换。
   未匹配的引用保持原样；正文里普通提及文件名（非图片语法/非带目录路径）不替换。
+- **鉴权**：只认 `X-Nexus-Key`（常量时间比较）；`GET /api/publish/` 契约同样要求 key；网页 PIN 只用于解锁编辑 UI，不能发布。
+- **标签**：`kind=briefing` 时服务端规范化——去掉「简讯」，自动补「全球趋势」「每日简讯」。
+- **正文 H1**：可带可不带；首个 H1 与标题相同/近似时渲染前剥掉，不改数据库原文。
+- **展示日期**：`display_date` = briefing 的 `date`，其余取 `published_at` 的日期；首页最近发布与 `/pages/` 按它排序展示，RSS 仍用 `published_at`。
 - **鉴权失败**返回 403；校验失败 400；超限 413。
 - key 只存在 AI 侧配置，不进 git、不进公开页面。
 ### 4.1 契约自描述（GET 同路径）

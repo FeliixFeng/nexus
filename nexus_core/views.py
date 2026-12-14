@@ -11,7 +11,7 @@ def home(request):
     briefings = Post.objects.public().filter(kind='briefing').order_by('-date')
     today_briefing = briefings.first()
 
-    latest = Post.objects.public().all().prefetch_related('tags')
+    latest = Post.objects.public().ordered_by_display().prefetch_related('tags')
     if today_briefing is not None:
         latest = latest.exclude(pk=today_briefing.pk)
 

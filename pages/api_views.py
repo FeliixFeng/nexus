@@ -1,3 +1,4 @@
+import hmac
 import json
 import logging
 import os
@@ -11,8 +12,6 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-
-from nexus_core.api_views import _check_auth
 
 from .models import Post, Tag
 from .render import render_markdown
@@ -45,6 +44,15 @@ def _fail(message: str, status: int = 400, request_id: str = '', **extra):
     }
     payload.update(extra)
     return JsonResponse(payload, status=status)
+
+
+def _key_ok(request) -> bool:
+    """发布接口只认 X-Nexus-Key；PIN session 不再具备发布权限"""
+    supplied = request.headers.get('X-Nexus-Key', '')
+    expected = settings.NEXUS_API_KEY or ''
+    if not supplied or not expected:
+        return False
+    return hmac.compare_digest(supplied, expected)
 
 
 def _payload(request):
@@ -99,9 +107,9 @@ def _media_url(storage_path: str) -> str:
     return settings.MEDIA_URL.rstrip('/') + '/' + storage_path
 
 
-def _save_images(slug: str, files) -> list:
+def _save_images(slug: str, files, day=None) -> list:
     """保存图片到 pages/YYYY/MM/<slug>/，同名覆盖；返回 [{name, url, path}]"""
-    now = timezone.localtime()
+    now = day or timezone.localdate()
     saved = []
     for upload in files:
         basename = _clean_basename(upload.name)
@@ -198,6 +206,7 @@ def _contract() -> dict:
             'digest_section': '## 今日导读（三条 **1. 标题。** 段落）',
             'sources_section': '## 附录 …（每行：- 事件：来源，日期，URL）',
             'note': '不满足只会降级渲染（少卡片/不上色），不会报错',
+            'heading': '正文不必带 H1，标题由模板渲染；重复 H1 会被自动剥掉',
         },
         'response': {
             'ok': 'true 表示落库与落文件都成功',
@@ -210,7 +219,7 @@ def _contract() -> dict:
         'example_curl': 'curl -fsS -X POST https://felixfeng.online/api/publish/ '
                         '-H "X-Nexus-Key: $TOKEN" -F kind=briefing -F date=2026-12-14 '
                         '-F "title=全球趋势每日简讯 · 第 9 期" -F summary=一句话导读 '
-                        '-F tags=简讯 -F source=xiaoyue -F body_file=@brief.md '
+                        '-F tags=全球趋势,每日简讯 -F source=xiaoyue -F body_file=@brief.md '
                         '-F images=@images/01.jpg',
     }
 
@@ -220,6 +229,8 @@ def publish_endpoint(request):
     """GET 返回契约；POST 发布；其余方法 405"""
     request_id = uuid.uuid4().hex[:12]
     if request.method == 'GET':
+        if not _key_ok(request):
+            return _fail('unauthorized', 403, request_id)
         data = _contract()
         data['request_id'] = request_id
         return JsonResponse(data)
@@ -230,7 +241,7 @@ def publish_endpoint(request):
 
 def _publish(request, request_id: str):
     """AI 发布通道：briefing 按日期 upsert，其余按 slug upsert"""
-    if not _check_auth(request):
+    if not _key_ok(request):
         return _fail('unauthorized', 403, request_id)
 
     data = _payload(request)
@@ -314,6 +325,12 @@ def _publish(request, request_id: str):
     if tags is None:
         return _fail('tags must be comma separated or a JSON array', 400, request_id)
 
+    if kind == 'briefing':
+        tags = [name for name in tags if name != '简讯']
+        for required in ('全球趋势', '每日简讯'):
+            if required not in tags:
+                tags.append(required)
+
     pinned = str(data.get('pinned') or '').strip().lower() in ('1', 'true', 'yes', 'on')
 
     status = (data.get('status') or 'published').strip()
@@ -323,7 +340,7 @@ def _publish(request, request_id: str):
     deleted = str(data.get('deleted') or '').strip().lower() in ('1', 'true', 'yes', 'on')
 
     # 先落图片（同名覆盖），再把正文引用换成站内地址
-    saved_images = _save_images(slug, image_files) if image_files else []
+    saved_images = _save_images(slug, image_files, brief_date or timezone.localdate()) if image_files else []
     if saved_images:
         mapping = {}
         for item, upload in zip(saved_images, image_files):
@@ -374,7 +391,7 @@ def _publish(request, request_id: str):
         warnings.append('正文引用了未上传的图片：' + '、'.join(unmatched))
     if not post.summary:
         warnings.append('未提供 summary，首页与列表的导读会是空的')
-    if post.kind == 'briefing' and not re.search(r'(?m)^##\s*今日导读', post.body_md):
+    if post.kind == 'briefing' and not re.search(r'(?m)^##\s*(?:今日导读|本周导读)', post.body_md):
         warnings.append('正文缺少「## 今日导读」，阅读页不会生成导读卡片')
 
     replaced = not created

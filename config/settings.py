@@ -35,6 +35,18 @@ def _allowed_hosts(debug: bool) -> list:
 
 ALLOWED_HOSTS = _allowed_hosts(DEBUG)
 
+# nginx 已传 X-Forwarded-Proto；让 request.scheme 识别 https
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# PIN 失败计数的共享缓存（多 worker 使用文件缓存）
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': '/tmp/nexus-cache',
+        'TIMEOUT': 600,
+    }
+}
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -142,3 +154,18 @@ NEXUS_PIN = os.environ.get('NEXUS_PIN', '123456')
 
 # Nexus API Key (用于程序化管理内容)
 NEXUS_API_KEY = os.environ.get('NEXUS_API_KEY', '')
+
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '%(asctime)s %(levelname)s %(name)s %(message)s'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+    },
+    'loggers': {
+        'pages': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+    },
+}

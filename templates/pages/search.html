@@ -27,7 +27,7 @@
         <a href="{% url 'pages:detail' item.post.slug %}" class="nx-card block group nx-enter">
             <div class="pg-meta">
                 <span class="pg-badge pg-badge-{{ item.post.kind }}">{{ item.post.get_kind_display }}</span>
-                <span class="pg-date">{% if item.post.date %}{{ item.post.date|date:"Y-m-d" }}{% else %}{{ item.post.published_at|date:"Y-m-d" }}{% endif %}</span>
+                <span class="pg-date">{{ item.post.display_date|date:"Y-m-d" }}</span>
                 <span class="pg-source">{{ item.post.get_source_display }}</span>
                 {% for tag in item.post.tags.all %}{% if tag.name != item.post.get_kind_display %}<span class="pg-chip">{{ tag.name }}</span>{% endif %}{% endfor %}
             </div>

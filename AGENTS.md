@@ -138,8 +138,10 @@ nexus/
 
 ## 权限
 
-- 浏览免登录；编辑用 6 位 PIN（cookie/session）
-- API：PIN 或 `X-Nexus-Key`；发布接口 `POST /api/publish/` 同此认证，key 只存 AI 侧，不进 git、不进页面
+- 浏览免登录；网页编辑用 6 位 PIN（cookie/session，仅解锁网页小操作）
+- 发布接口只认 `X-Nexus-Key`（`hmac.compare_digest` 比较），**PIN session 不可发布**；`GET /api/publish/` 契约同样需要 key
+- `/api/verify-pin/` 按 IP 限速：10 分钟内 5 次失败后返回 429（服务端缓存计数，多 worker 用文件缓存）
+- key 只存 AI 侧，不进 git、不进页面、不进日志
 - 媒体服务：`pdf/png/jpg/webp/gif` 内联，其余强制下载 + `nosniff`；artifact 用 `sandbox` iframe 隔离
 
 ## 样式基线

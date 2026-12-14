@@ -17,6 +17,34 @@ from .render import render_markdown
 INLINE_CONTENT_TYPES = {'application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'}
 
 
+def _norm_title(text):
+    return re.sub(r'[^\w]+', '', text or '')
+
+
+def _strip_leading_title(md, title):
+    # Drop the first H1 when it repeats the post title (DB unchanged)
+    if not md:
+        return md
+    lines = md.splitlines()
+    target = _norm_title(title)
+    for index, line in enumerate(lines[:12]):
+        if not line.strip():
+            continue
+        match = re.match(r'^\s{0,3}#\s+(.+?)\s*#*\s*$', line)
+        if not match:
+            return md
+        head = _norm_title(match.group(1))
+        if head and len(head) >= max(4, int(len(target) * 0.5)) and (
+            head == target or head in target or target in head
+        ):
+            del lines[index]
+            while index < len(lines) and not lines[index].strip():
+                del lines[index]
+            return chr(10).join(lines)
+        return md
+    return md
+
+
 def _plain_text(post):
     text = post.body_md or post.body_html or ''
     text = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', text)
@@ -77,7 +105,7 @@ def briefing_list(request):
 def page_list(request):
     """全部发布：时间倒序 + 标签筛选，分页"""
     active_tag = (request.GET.get('tag') or '').strip()
-    queryset = Post.objects.public().all().prefetch_related('tags')
+    queryset = Post.objects.public().ordered_by_display().prefetch_related('tags')
     if active_tag:
         queryset = queryset.filter(tags__name=active_tag).distinct()
     page = Paginator(queryset, 12).get_page(request.GET.get('page'))
@@ -129,7 +157,8 @@ def detail(request, slug):
     if post.status != 'published' and not _check_auth(request):
         raise Http404('post not published')
 
-    context = {'post': post, 'body_html': render_markdown(post.body_md)}
+    body_md = _strip_leading_title(post.body_md, post.title) if post.kind != 'artifact' else post.body_md
+    context = {'post': post, 'body_html': render_markdown(body_md)}
     if post.kind == 'artifact':
         return render(request, 'pages/artifact.html', context)
     return render(request, 'pages/detail.html', context)

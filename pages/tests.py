@@ -170,7 +170,7 @@ class PublishImagesTests(TestCase):
         self.assertEqual(self.media_snapshot(), before, '超限时不应落任何文件')
 
     def test_contract_endpoint(self):
-        resp = self.client.get('/api/publish/')
+        resp = self.client.get('/api/publish/', HTTP_X_NEXUS_KEY=TEST_KEY)
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
         self.assertEqual(data['endpoint'], 'POST /api/publish/')

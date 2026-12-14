@@ -54,7 +54,7 @@
                 {% for post in latest_posts %}
                 <a class="dash-item" href="{% url 'pages:detail' post.slug %}">
                     <span class="dash-item-title">{{ post.title }}</span>
-                    <span class="dash-item-meta">{{ post.get_kind_display }} · {{ post.published_at|date:"n-j" }}</span>
+                    <span class="dash-item-meta">{{ post.get_kind_display }} · {{ post.display_date|date:"n-j" }}</span>
                 </a>
                 {% empty %}
                 <p class="nx-empty">暂无更多发布</p>

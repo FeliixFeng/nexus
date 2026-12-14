@@ -15,11 +15,11 @@
                 首页
             </a>
             <a href="{% url 'pages:briefing_list' %}"
-               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.app_name == 'pages' %}active{% endif %}">
+               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.url_name == 'briefing_list' %}active{% endif %}">
                 简讯
             </a>
             <a href="{% url 'links:link_list' %}"
-               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.app_name == 'links' %}active{% endif %}">
+               class="nav-link px-3 py-1.5 text-sm text-gray-400 hover:text-white rounded-lg hover:bg-white/5 {% if request.resolver_match.url_name == 'link_list' %}active{% endif %}">
                 链接
             </a>
 
@@ -75,13 +75,13 @@
             </svg>
             <span class="tab-label">首页</span>
         </a>
-        <a href="{% url 'pages:briefing_list' %}" class="tab-item {% if request.resolver_match.app_name == 'pages' %}is-active{% endif %}">
+        <a href="{% url 'pages:briefing_list' %}" class="tab-item {% if request.resolver_match.url_name == 'briefing_list' %}is-active{% endif %}">
             <svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 20V5a2 2 0 00-2-2H7a2 2 0 00-2 2v15m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
             </svg>
             <span class="tab-label">简讯</span>
         </a>
-        <a href="{% url 'links:link_list' %}" class="tab-item {% if request.resolver_match.app_name == 'links' %}is-active{% endif %}">
+        <a href="{% url 'links:link_list' %}" class="tab-item {% if request.resolver_match.url_name == 'link_list' %}is-active{% endif %}">
             <svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
             </svg>

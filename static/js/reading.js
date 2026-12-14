@@ -105,7 +105,7 @@
 
     function buildDigest(sections) {
         var target = sections.filter(function (sec) {
-            return !sec.removed && textOf(sec.heading).indexOf('今日导读') >= 0;
+            return !sec.removed && /今日导读|本周导读/.test(textOf(sec.heading));
         })[0];
         if (!target) return;
 
