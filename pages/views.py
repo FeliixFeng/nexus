@@ -1,4 +1,6 @@
+import html
 import mimetypes
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -7,24 +9,75 @@ from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 
+from nexus_core.api_views import _check_auth
+
 from .models import Post, Tag
 from .render import render_markdown
 
-# 只有这些类型内联预览；其余（svg/html/md/txt/json…）强制下载，避免同源执行脚本
 INLINE_CONTENT_TYPES = {'application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'}
 
 
+def _plain_text(post):
+    text = post.body_md or post.body_html or ''
+    text = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', text)
+    text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)
+    text = re.sub(r'[#*`>_|\-]+', ' ', text)
+    text = re.sub(r'<[^>]+>', ' ', text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def _snippet(post, query, width=64):
+    """命中片段：先转义再高亮，避免 XSS"""
+    text = _plain_text(post)
+    if not query or not text:
+        return html.escape(post.excerpt)
+    pos = text.lower().find(query.lower())
+    if pos < 0:
+        return html.escape(post.excerpt)
+    start = max(0, pos - width)
+    end = min(len(text), pos + len(query) + width)
+    safe = html.escape(text[start:end])
+    safe_query = html.escape(query)
+    safe = safe.replace(safe_query, '<mark>' + safe_query + '</mark>')
+    return ('…' if start > 0 else '') + safe + ('…' if end < len(text) else '')
+
+
 def briefing_list(request):
-    """简讯归档：按日期倒序，分页"""
-    queryset = Post.objects.filter(kind='briefing').order_by('-date')
+    """简讯归档：按日期倒序、按月筛选、分页"""
+    queryset = Post.objects.public().filter(kind='briefing').order_by('-date')
+
+    month = (request.GET.get('month') or '').strip()
+    if re.fullmatch(r'\d{4}-\d{2}', month):
+        queryset = queryset.filter(date__year=int(month[:4]), date__month=int(month[5:]))
+    else:
+        month = ''
+
+    months = []
+    for value in (
+        Post.objects.public()
+        .filter(kind='briefing')
+        .exclude(date__isnull=True)
+        .values_list('date', flat=True)
+    ):
+        key = value.strftime('%Y-%m')
+        if not months or months[-1]['key'] != key:
+            months.append({'key': key, 'label': str(value.year) + ' 年 ' + str(value.month) + ' 月', 'count': 0})
+        months[-1]['count'] += 1
+
     page = Paginator(queryset, 10).get_page(request.GET.get('page'))
-    return render(request, 'pages/briefing_list.html', {'briefings': page, 'page_obj': page})
+    return render(request, 'pages/briefing_list.html', {
+        'briefings': page,
+        'page_obj': page,
+        'months': months,
+        'active_month': month,
+        'extra_qs': '&month=' + month if month else '',
+    })
 
 
 def page_list(request):
     """全部发布：时间倒序 + 标签筛选，分页"""
     active_tag = (request.GET.get('tag') or '').strip()
-    queryset = Post.objects.all().prefetch_related('tags')
+    queryset = Post.objects.public().all().prefetch_related('tags')
     if active_tag:
         queryset = queryset.filter(tags__name=active_tag).distinct()
     page = Paginator(queryset, 12).get_page(request.GET.get('page'))
@@ -34,27 +87,32 @@ def page_list(request):
         'page_obj': page,
         'tags': tags,
         'active_tag': active_tag,
-        'extra_qs': f'&tag={active_tag}' if active_tag else '',
+        'extra_qs': '&tag=' + active_tag if active_tag else '',
     })
 
 
 def search(request):
-    """站内搜索：标题 / 导读 / 正文关键词，公开可读"""
+    """站内搜索：标题 / 导读 / 正文关键词，命中位置高亮"""
     query = (request.GET.get('q') or '').strip()
-    posts = Post.objects.none()
+    results = []
     if query:
-        posts = Post.objects.filter(
-            Q(title__icontains=query)
-            | Q(summary__icontains=query)
-            | Q(body_md__icontains=query)
-            | Q(body_html__icontains=query)
-        ).prefetch_related('tags')
-    return render(request, 'pages/search.html', {'posts': posts, 'query': query})
+        posts = (
+            Post.objects.public()
+            .filter(
+                Q(title__icontains=query)
+                | Q(summary__icontains=query)
+                | Q(body_md__icontains=query)
+                | Q(body_html__icontains=query)
+            )
+            .prefetch_related('tags')[:50]
+        )
+        results = [{'post': post, 'snippet': _snippet(post, query)} for post in posts]
+    return render(request, 'pages/search.html', {'results': results, 'query': query})
 
 
 def feed(request):
-    """RSS 2.0：最近 20 条发布，公开订阅"""
-    posts = Post.objects.all().order_by('-published_at')[:20]
+    """RSS 2.0：最近 20 条公开内容"""
+    posts = Post.objects.public().order_by('-published_at')[:20]
     return render(
         request,
         'pages/feed.xml',
@@ -64,8 +122,13 @@ def feed(request):
 
 
 def detail(request, slug):
-    """阅读页：Markdown 渲染 / artifact 沙箱 / 附件预览"""
+    """阅读页；草稿仅授权可看，已删除一律 404"""
     post = get_object_or_404(Post, slug=slug)
+    if post.deleted_at is not None:
+        raise Http404('post deleted')
+    if post.status != 'published' and not _check_auth(request):
+        raise Http404('post not published')
+
     context = {'post': post, 'body_html': render_markdown(post.body_md)}
     if post.kind == 'artifact':
         return render(request, 'pages/artifact.html', context)
@@ -73,7 +136,7 @@ def detail(request, slug):
 
 
 def media_file(request, path):
-    """媒体文件服务：生产 DEBUG=False 也能访问；非预览类型强制下载"""
+    """媒体文件服务；非预览类型强制下载"""
     root = Path(settings.MEDIA_ROOT).resolve()
     target = (root / path).resolve()
     if not target.is_relative_to(root) or not target.is_file():
@@ -84,5 +147,5 @@ def media_file(request, path):
     response = FileResponse(target.open('rb'), content_type=content_type)
     response['X-Content-Type-Options'] = 'nosniff'
     if content_type not in INLINE_CONTENT_TYPES:
-        response['Content-Disposition'] = f'attachment; filename="{target.name}"'
+        response['Content-Disposition'] = 'attachment; filename="' + target.name + '"'
     return response

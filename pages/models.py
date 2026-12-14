@@ -14,6 +14,13 @@ class Tag(models.Model):
         return self.name
 
 
+class PostQuerySet(models.QuerySet):
+    """默认只取公开内容：未删除且已发布"""
+
+    def public(self):
+        return self.filter(deleted_at__isnull=True, status='published')
+
+
 class Post(models.Model):
     """AI 发布的内容：简讯 / 页面 / 小工具 / 文件"""
     KIND_CHOICES = [
@@ -27,6 +34,10 @@ class Post(models.Model):
         ('xiaoyu', '小雨'),
         ('manual', '手动'),
     ]
+    STATUS_CHOICES = [
+        ('published', '已发布'),
+        ('draft', '草稿'),
+    ]
 
     slug = models.SlugField('URL 标识', max_length=200, unique=True)
     kind = models.CharField('类型', max_length=20, choices=KIND_CHOICES, db_index=True)
@@ -38,10 +49,14 @@ class Post(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name='posts')
     source = models.CharField('来源', max_length=20, choices=SOURCE_CHOICES, default='manual')
     pinned = models.BooleanField('置顶', default=False)
+    status = models.CharField('状态', max_length=12, choices=STATUS_CHOICES, default='published', db_index=True)
+    deleted_at = models.DateTimeField('删除时间', null=True, blank=True, db_index=True)
     date = models.DateField('简讯日期', null=True, blank=True, db_index=True)
     published_at = models.DateTimeField('发布时间', default=timezone.now, db_index=True)
     created_at = models.DateTimeField('创建时间', auto_now_add=True)
     updated_at = models.DateTimeField('更新时间', auto_now=True)
+
+    objects = PostQuerySet.as_manager()
 
     class Meta:
         ordering = ['-published_at']

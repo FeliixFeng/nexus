@@ -85,6 +85,8 @@ Body: multipart/form-data 或 JSON
   pinned      true/false
   attachment  附件文件
   body_file   正文文件（.md/.txt → body_md；.html → body_html）
+  status      published（默认）| draft；draft 只有带 key 才能预览，列表/feed 不出现
+  deleted     1 表示软删除：立即从列表、详情、feed 移除（可用同 slug 重新发布恢复）
   images      正文图片，可重复传多个（兼容字段名 image，等价合并）
               仅 png/jpg/jpeg/webp/gif，单文件 ≤ 20MB，最多 10 张
 

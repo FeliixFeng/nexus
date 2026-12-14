@@ -15,6 +15,15 @@
         <div class="page-rule"></div>
     </header>
 
+    {% if months|length > 1 %}
+    <div class="pg-months">
+        <a href="{% url 'pages:briefing_list' %}" class="{% if not active_month %}active{% endif %}">全部</a>
+        {% for m in months %}
+        <a href="?month={{ m.key }}" class="{% if active_month == m.key %}active{% endif %}">{{ m.label }}<span>{{ m.count }}</span></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="pg-list">
         {% for b in briefings %}
         <a href="{% url 'pages:detail' b.slug %}" class="nx-card block group nx-enter">

@@ -316,3 +316,49 @@
     border: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+
+/* 月份筛选 */
+.pg-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+.pg-months a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--rd-line);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--rd-ink-muted);
+    text-decoration: none;
+}
+
+.pg-months a span {
+    font-size: 11px;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+}
+
+.pg-months a:hover {
+    color: var(--rd-ink);
+    border-color: var(--rd-accent);
+}
+
+.pg-months a.active {
+    color: var(--rd-accent);
+    border-color: var(--rd-accent);
+    background: var(--rd-accent-soft);
+}
+
+/* 搜索命中高亮 */
+mark {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: var(--rd-accent-soft);
+    color: var(--rd-accent);
+}

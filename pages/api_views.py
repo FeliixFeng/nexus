@@ -183,7 +183,8 @@ def _contract() -> dict:
             'artifact': ['kind', 'slug', 'title', 'body_html'],
             'file': ['kind', 'slug', 'title', 'attachment'],
         },
-        'optional': ['summary', 'tags', 'source', 'pinned', 'images（可重复）', 'image', 'structure'],
+        'optional': ['summary', 'tags', 'source', 'pinned', 'images（可重复）', 'image', 'structure',
+                     'status（published|draft，默认 published）', 'deleted（1=软删除）'],
         'limits': {
             'single_file_mb': MAX_UPLOAD_BYTES // 1024 // 1024,
             'images_max': MAX_IMAGES,
@@ -315,6 +316,12 @@ def _publish(request, request_id: str):
 
     pinned = str(data.get('pinned') or '').strip().lower() in ('1', 'true', 'yes', 'on')
 
+    status = (data.get('status') or 'published').strip()
+    if status not in dict(Post.STATUS_CHOICES):
+        return _fail('status must be published/draft', 400, request_id, missing=['status'])
+
+    deleted = str(data.get('deleted') or '').strip().lower() in ('1', 'true', 'yes', 'on')
+
     # 先落图片（同名覆盖），再把正文引用换成站内地址
     saved_images = _save_images(slug, image_files) if image_files else []
     if saved_images:
@@ -338,6 +345,8 @@ def _publish(request, request_id: str):
             'source': source,
             'pinned': pinned,
             'date': brief_date,
+            'status': status,
+            'deleted_at': None,
         },
     )
 
@@ -346,6 +355,10 @@ def _publish(request, request_id: str):
             post.attachment.delete(save=False)
         post.attachment = attachment
         post.save(update_fields=['attachment', 'updated_at'])
+
+    if deleted:
+        post.deleted_at = timezone.now()
+        post.save(update_fields=['deleted_at', 'updated_at'])
 
     post.tags.set([Tag.objects.get_or_create(name=name)[0] for name in tags])
 
@@ -376,6 +389,8 @@ def _publish(request, request_id: str):
         'url': reverse('pages:detail', args=[post.slug]),
         'created': created,
         'replaced': replaced,
+        'status': post.status,
+        'deleted': deleted,
         'images': [{'name': item['name'], 'url': item['url']} for item in saved_images],
         'warnings': warnings,
         'render_ok': render_ok,

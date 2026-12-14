@@ -278,3 +278,66 @@ class PagingAndFeedTests(TestCase):
         self.assertIn('<rss version="2.0">', body)
         self.assertIn('page test 11', body)
         self.assertIn('http://testserver/p/page-test-11/', body)
+
+
+
+class VisibilityAndSearchTests(TestCase):
+    """draft / soft delete / search highlight / month filter"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.settings_override = override_settings(NEXUS_API_KEY=TEST_KEY)
+        cls.settings_override.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.settings_override.disable()
+        super().tearDownClass()
+
+    def test_draft_hidden_and_previewable(self):
+        Post.objects.create(kind='page', slug='draft-one', title='draft one', body_md='x', status='draft')
+        self.assertNotContains(self.client.get('/pages/'), 'draft one')
+        self.assertEqual(self.client.get('/p/draft-one/').status_code, 404)
+        self.assertEqual(
+            self.client.get('/p/draft-one/', HTTP_X_NEXUS_KEY=TEST_KEY).status_code, 200
+        )
+
+    def test_soft_delete_hides_everywhere(self):
+        from django.utils import timezone
+        Post.objects.create(
+            kind='page', slug='gone-one', title='gone one', body_md='x', deleted_at=timezone.now()
+        )
+        self.assertNotContains(self.client.get('/pages/'), 'gone one')
+        self.assertEqual(self.client.get('/p/gone-one/').status_code, 404)
+        self.assertNotIn('gone one', self.client.get('/feed.xml').content.decode())
+
+    def test_search_highlight(self):
+        Post.objects.create(kind='page', slug='hl-one', title='hello', body_md='rule target here')
+        body = self.client.get('/search/?q=target').content.decode()
+        self.assertIn('<mark>target</mark>', body)
+
+    def test_month_filter(self):
+        from datetime import date
+        Post.objects.create(kind='briefing', slug='m-nov', title='nov one', body_md='x', date=date(2026, 11, 5))
+        Post.objects.create(kind='briefing', slug='m-dec', title='dec one', body_md='x', date=date(2026, 12, 5))
+        body = self.client.get('/briefings/?month=2026-11').content.decode()
+        self.assertIn('nov one', body)
+        self.assertNotIn('dec one', body)
+
+    def test_publish_status_and_delete(self):
+        draft = self.client.post(
+            '/api/publish/',
+            {'kind': 'page', 'slug': 'api-draft', 'title': 'api draft', 'body_md': 'x', 'status': 'draft'},
+            HTTP_X_NEXUS_KEY=TEST_KEY,
+        )
+        self.assertEqual(draft.json()['status'], 'draft')
+        self.assertEqual(self.client.get('/p/api-draft/').status_code, 404)
+
+        removed = self.client.post(
+            '/api/publish/',
+            {'kind': 'page', 'slug': 'api-draft', 'title': 'api draft', 'body_md': 'x', 'deleted': '1'},
+            HTTP_X_NEXUS_KEY=TEST_KEY,
+        )
+        self.assertTrue(removed.json()['deleted'])
+        self.assertIsNotNone(Post.objects.get(slug='api-draft').deleted_at)
