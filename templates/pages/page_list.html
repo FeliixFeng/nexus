@@ -31,7 +31,9 @@
 
     <div class="pg-list">
         {% for post in posts %}
-        <a href="{% url 'pages:detail' post.slug %}" class="nx-card block group nx-enter">
+        <a href="{% url 'pages:detail' post.slug %}" class="nx-card pg-card-row block group nx-enter">
+            {% if post.cover %}<img class="pg-thumb" src="{{ post.cover }}" alt="" loading="lazy">{% endif %}
+            <div class="pg-card-main">
             <div class="pg-meta">
                 <span class="pg-badge pg-badge-{{ post.kind }}">{{ post.get_kind_display }}</span>
                 <span class="pg-date">{{ post.published_at|date:"Y-m-d" }}</span>
@@ -43,6 +45,7 @@
             {% if post.summary %}
             <div class="nx-card-desc line-clamp-2">{{ post.summary }}</div>
             {% endif %}
+            </div>
         </a>
         {% empty %}
         <p class="nx-empty">还没有发布内容</p>

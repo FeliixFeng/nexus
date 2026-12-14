@@ -23,8 +23,8 @@ Nexus 是 **AI 往上发布、人只负责看的个人站**：简讯、报告页
 
 | 别名 | 角色 | 连接方式 | 备注 |
 |------|------|----------|------|
-| `ali1` | 公网入口（nginx/frps/证书） | `ssh ali1`（root@47.121.181.198） | 域名 `*.felixfeng.online` 终点 |
-| `ivory` | 生产应用（Nexus/Docker） | `ssh ivory`（admin@Tailscale `100.116.123.86`） | Mac 需在 Tailscale 网内 |
+| `ali1` | **公网入口 + 生产应用**（nginx + Docker nexus） | `ssh -i ~/.ssh/nexus_deploy_ali1 root@47.121.181.198` | 域名 `*.felixfeng.online`；应用在 `/data/app/nexus` |
+| `ivory` | 旧生产（已停用） | `ssh ivory`（admin@Tailscale `100.116.123.86`） | 仅留历史库/镜像供追溯，不再部署 |
 | `lunar` | 海外抓取端（RSS 相关） | `ssh lunar`（feng@104.208.64.31，密钥 `~/.ssh/lunar.pem`） | 注意别名是 **lunar** 不是 luna |
 
 lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不再消费 hub；lunar 上的 rss-hub 服务本身保留**）：
@@ -50,19 +50,21 @@ lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不�
 ## 生产拓扑
 
 ```text
-用户 → https://felixfeng.online (ali1 nginx)
+用户 → https://felixfeng.online (ali1 nginx :443)
          ↓ proxy_pass http://127.0.0.1:18000
-       frp → ivory Docker nexus 容器 :8000（宿主机 18000）
+       ali1 Docker 容器 nexus :8000（宿主机只监听 127.0.0.1:18000）
 ```
 
 | 主机 | 角色 |
 |------|------|
-| Mac `~/code/project/nexus` | 开发 + 本地测试 SQLite |
-| ivory `/vol1/apps/nexus` | 生产代码 + `data/db.sqlite3` + `data/nexus.env` |
-| ali1 | 域名/证书/nginx/frps；**不跑 gunicorn nexus** |
+| ali1 `/data/app/nexus` | 生产代码（git clone）+ `data/db.sqlite3` + `data/media` + `data/nexus.env` |
+| 本机 `~/code/project/nexus` | 开发 + 本地测试 SQLite |
+| ivory `/vol1/apps/nexus` | 旧生产，已停用；保留旧库/镜像标签供追溯 |
 
-- frpc：ivory `nexus-frpc.service`，代理 `ivory-nexus` 18000→18000
-- 旧 ali1 服务已 stop+disable；数据在 `/data/app/nexus/` 备份
+- 部署：push main → GitHub Actions（`.github/workflows/deploy.yml`）→ ali1 `git pull --ff-only` + `docker compose up -d --build`
+- 端口：容器只绑 `127.0.0.1:18000`，外网只经 443；不需要额外安全组/端口
+- nginx 上传上限：`client_max_body_size 25m`（2026-12-14 调整，备份在 `/etc/nginx/backups/`）
+- 备份现状：ali1 **没有自动备份**（ROADMAP P3 待补）；需要回滚点就手动 `cp data/db.sqlite3` 一份
 
 ## 信息架构（2026-12-09 起）
 
@@ -109,10 +111,10 @@ nexus/
 
 ## 数据
 
-- 生产 SQLite：`ivory:/vol1/apps/nexus/data/db.sqlite3`
+- 生产 SQLite：`ali1:/data/app/nexus/data/db.sqlite3`
 - 本地：`~/code/project/nexus/db.sqlite3`（测试，可弃）
-- **禁止** Mac ↔ ivory 同步 `db.sqlite3` / `nexus.env` / `.env`
-- 配置：本地 `.env`；生产 `data/nexus.env`（挂载为容器 `/app/.env`）
+- **禁止** 本地 ↔ 生产同步 `db.sqlite3` / `nexus.env` / `.env`（本地库只是副本）
+- 配置：本地 `.env`；生产 `ali1:/data/app/nexus/data/nexus.env`（挂载为容器 `/app/.env`，只读）
 - 可选后续：ali1 MySQL 新建库；基线不做
 - 核心表：`Link`、`pages.Post`、`pages.Tag`；表结构可改
 - 发布正文（Markdown / 单文件 HTML）存数据库；附件存 `media/pages/YYYY/MM/`，由 `/media/<path>` 提供（生产 `DEBUG=False` 也能访问）
@@ -139,9 +141,9 @@ nexus/
 - 样式加载顺序：`tokens.css → tw.css（Tailwind 产物）→ custom.css → base.css → theme.css → 页面 css`
 - Tailwind 本地构建（产物提交进仓库，部署无需 node）：
 
-`~bash
+```bash
 npx -y tailwindcss@3.4.17 -c tailwind.config.js -i static/css/tw-input.css -o static/css/tw.css --minify
-`~
+```
 
 ## 开发范式
 
@@ -149,29 +151,23 @@ npx -y tailwindcss@3.4.17 -c tailwind.config.js -i static/css/tw-input.css -o st
 2. 改功能前短 spec（或更新基线 spec）；用户要求验收的批次 **验收前不 commit**  
 3. 主工作区直接改；提交信息写清原因  
 4. **文档-only** → push 可选，不部署  
-5. **运行代码** → 用户验收后 commit+push，**先备份再部署**：
+5. **运行代码** → 本地验证后 commit+push，push 即部署：
 
 ```bash
-# 1) 备份（数据库 + 代码 + 镜像打标签，位置：ivory:/vol1/apps/nexus/backups/predeploy-<时间戳>/）
-ssh ivory 'TS=$(date +%Y%m%d-%H%M); BK=/vol1/apps/nexus/backups/predeploy-$TS; mkdir -p $BK
-  cp -p /vol1/apps/nexus/data/db.sqlite3 $BK/db.sqlite3
-  tar czf $BK/code.tar.gz -C /vol1/apps/nexus --exclude=./backups .
-  sudo -n docker tag nexus-nexus:latest nexus-nexus:predeploy-$TS
-  ls -la $BK'
+# 1) 本地验证
+.venv/bin/python manage.py test pages
+.venv/bin/python manage.py runserver   # 再 curl 关键页面
 
-# 2) 同步代码（不 --delete，backups/ 与 data/ 保留）
-rsync -avz \
-  --exclude 'data/' --exclude '.env' --exclude 'db.sqlite3' \
-  --exclude '.venv/' --exclude '__pycache__/' --exclude '.git/' \
-  --exclude 'staticfiles/' --exclude 'import/' \
-  ~/code/project/nexus/ ivory:/vol1/apps/nexus/
+# 2) 提交并推送（Actions 自动部署到 ali1）
+git push origin main
 
-# 3) 构建启动（compose 的 command 会先 migrate 再起 gunicorn）
-ssh ivory 'cd /vol1/apps/nexus && sudo docker compose up -d --build'
-ssh ivory 'cd /vol1/apps/nexus && sudo docker compose logs --tail=40 nexus'
+# 3) 看部署与线上
+gh run list --limit 1
+curl -s -o /dev/null -w '%{http_code}
+' https://felixfeng.online/
 ```
 
-6. 验收：`https://felixfeng.online/` 与 `/briefings/` `/pages/` `/search/` `/links/`；确认旧路由 `/rss/` `/status/` 为 404
+6. 验收：`https://felixfeng.online/` 与 `/briefings/` `/pages/` `/search/` `/links/`；`/api/publish/` 返回契约；旧路由 `/rss/` `/status/` 为 404
 
 ## 本地开发
 
@@ -184,11 +180,11 @@ uv run python manage.py runserver
 
 ## 回滚
 
-- 镜像：`sudo docker tag nexus-nexus:predeploy-<时间戳> nexus-nexus:latest && sudo docker compose up -d`（回到旧镜像）
-- 代码：`tar xzf /vol1/apps/nexus/backups/predeploy-<时间戳>/code.tar.gz -C /vol1/apps/nexus`
-- 数据库：`cp /vol1/apps/nexus/backups/predeploy-<时间戳>/db.sqlite3 /vol1/apps/nexus/data/db.sqlite3`（先停容器）
-- 注意：`pages/0002_drop_rss_tables` 不可逆；回滚数据库要用备份副本
-- ali1 旧入口回滚：nginx 改回 `127.0.0.1:8000` 并 `systemctl start nexus.service`（旧目录仍在）
+- 代码：`git revert <sha>` 后 push，Actions 会重新部署上一版
+- 镜像：需要时先在 ali1 `docker tag nexus-nexus:latest nexus-nexus:rollback-<ts>`，再回退
+- 数据库：ali1 目前无自动备份；动手前手动 `cp data/db.sqlite3 data/db.sqlite3.bak-<ts>`（先停容器）
+- 注意：`pages/0002_drop_rss_tables` 不可逆，回库只能用备份副本
+- 旧 ivory 入口：nginx 曾直连 `127.0.0.1:8000`，现已改为 18000；旧目录仍留作参考
 
 ## 约定摘要
 
@@ -200,7 +196,7 @@ uv run python manage.py runserver
 | 笔记 | 无产品入口（Obsidian 为准） |
 | 发布 | `POST /api/publish/`，`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；单文件 ≤20MB，扩展名白名单 pdf/png/jpg/webp/gif/svg/html/md/txt/json |
 | 搜索 | `/search/?q=`，公开可读，`icontains` 匹配标题/导读/正文 |
-| 静态资源 | 改 CSS/JS 必须 bump `?v=` 与 `sw.js` 的 `CACHE_NAME` |
+| 静态资源 | 版本号自动（static 文件 mtime）；改 CSS/JS 后按需 bump `sw.js` 的 `CACHE_NAME` |
 | 资讯 | RSS 日报线已于 2026-12-09 删除，不再恢复 |
 | 监控/科研 | 无 UI |
-| push | 用户明确要求或验收通过后的代码批次 |
+| push | `push main` = 自动部署到 ali1；确认后再推 |

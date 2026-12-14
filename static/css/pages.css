@@ -316,3 +316,32 @@
     border: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+
+/* 列表卡片：左缩略图 + 右文字 */
+.pg-card-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.pg-thumb {
+    flex: 0 0 auto;
+    width: 76px;
+    height: 76px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--rd-accent-soft);
+}
+
+.pg-card-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    .pg-thumb {
+        width: 64px;
+        height: 64px;
+    }
+}

@@ -1,20 +1,30 @@
 from django.shortcuts import render
+from django.utils import timezone
 
 from links.models import Link
 from pages.models import Post
 
 
 def home(request):
-    """首页「今天」— 今日简讯 + 最新发布 + 常用链接"""
+    """首页仪表盘：今天的内容 + 最近发布 + 链接入口"""
     links = Link.objects.filter(is_visible=True)
-    today_briefing = Post.objects.filter(kind='briefing').order_by('-date').first()
+    briefings = Post.objects.filter(kind='briefing').order_by('-date')
+    today_briefing = briefings.first()
 
-    latest_posts = Post.objects.all().prefetch_related('tags')
+    latest = Post.objects.all().prefetch_related('tags')
     if today_briefing is not None:
-        latest_posts = latest_posts.exclude(pk=today_briefing.pk)
+        latest = latest.exclude(pk=today_briefing.pk)
+
+    last_updated = Post.objects.order_by('-updated_at').values_list('updated_at', flat=True).first()
+    today = timezone.localdate()
 
     return render(request, 'nexus_core/home.html', {
+        'today': today,
         'today_briefing': today_briefing,
-        'latest_posts': latest_posts[:6],
-        'all_links': links[:8],
+        'briefing_is_today': bool(today_briefing and today_briefing.date == today),
+        'latest_posts': latest[:5],
+        'all_links': links[:6],
+        'briefing_count': briefings.count(),
+        'post_count': Post.objects.count(),
+        'last_updated': last_updated,
     })

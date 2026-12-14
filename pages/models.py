@@ -59,6 +59,27 @@ class Post(models.Model):
         return name.rsplit('.', 1)[-1].lower() if '.' in name else ''
 
     @property
+    def cover(self) -> str:
+        """正文第一张站内/外链图片，用于列表缩略图"""
+        match = re.search(r'!\[[^\]]*\]\(([^)\s]+)', self.body_md or '')
+        if not match:
+            match = re.search(r'<img[^>]+src="([^"]+)"', self.body_html or '')
+        if not match:
+            return ''
+        url = match.group(1).strip()
+        if url.startswith(('/media/', 'http://', 'https://')):
+            return url
+        return ''
+
+    @property
+    def reading_minutes(self) -> int:
+        """按 400 字/分钟粗估阅读时长"""
+        text = re.sub(r'<[^>]+>', ' ', self.body_md or self.body_html or '')
+        text = re.sub(r'[#*>`\-|\[\]()!]', '', text)
+        chars = len(re.sub(r'\s+', '', text))
+        return max(1, round(chars / 400))
+
+    @property
     def excerpt(self) -> str:
         """纯文本摘要（列表/搜索结果用）：去 Markdown 标记后截断"""
         text = self.summary or self.body_md or self.body_html
