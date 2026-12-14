@@ -1,32 +1,32 @@
-/* Nexus home.css — 首页仪表盘（B 方向：密度优先、数据可见） */
+/* Nexus home.css — 首页：文字资讯 + 两栏等宽，靠分隔线和留白建立秩序 */
 
 .dash {
     position: relative;
     z-index: 2;
-    width: min(1080px, calc(100% - 2rem));
+    width: min(960px, calc(100% - 2rem));
     margin: 0 auto;
-    padding: 18px 0 calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    padding: 20px 0 calc(4.5rem + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
 }
 
 @media (min-width: 768px) {
     .dash {
-        width: min(1080px, calc(100% - 3.5rem));
-        padding-top: 26px;
+        width: min(960px, calc(100% - 3.5rem));
+        padding-top: 28px;
         padding-bottom: 3.5rem;
-        gap: 16px;
+        gap: 18px;
     }
 }
 
-/* ---------- 顶部：日期 + 统计 + 搜索 ---------- */
+/* ---------- 顶部 ---------- */
 .dash-top {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
     flex-wrap: wrap;
-    padding: 0 4px;
+    padding: 0 2px 2px;
 }
 
 .dash-date {
@@ -36,7 +36,7 @@
 }
 
 .dash-day {
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -51,15 +51,9 @@
 
 .dash-stats {
     display: flex;
-    gap: 14px;
-    font-size: 12px;
-    color: var(--rd-ink-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.dash-stats b {
-    color: var(--rd-ink);
-    font-weight: 600;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .dash-search {
@@ -98,36 +92,15 @@
     cursor: pointer;
 }
 
-/* ---------- 今日内容 ---------- */
+/* ---------- 今日 ---------- */
 .dash-today {
     display: flex;
-    gap: 16px;
-    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px 16px;
     text-decoration: none;
     color: inherit;
-}
-
-.dash-cover {
-    flex: 0 0 auto;
-    width: 168px;
-    height: 112px;
-    border-radius: 10px;
-    overflow: hidden;
-    background: var(--rd-accent-soft);
-}
-
-.dash-cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.dash-today-body {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    border-left: 3px solid var(--rd-accent);
 }
 
 .dash-kicker {
@@ -138,15 +111,15 @@
 }
 
 .dash-title {
-    font-size: clamp(19px, 2.4vw, 25px);
-    line-height: 1.32;
+    font-size: clamp(20px, 2.3vw, 24px);
+    line-height: 1.34;
     font-weight: 700;
     color: var(--rd-ink);
 }
 
 .dash-desc {
-    font-size: 13.5px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.65;
     color: var(--rd-ink-soft);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -171,22 +144,33 @@
     font-size: 13px;
 }
 
-/* ---------- 两栏 ---------- */
+/* ---------- 分界线 ---------- */
+.dash-sep {
+    height: 1px;
+    margin: 2px 2px;
+    background: linear-gradient(90deg, transparent, var(--rd-line) 12%, var(--rd-line) 88%, transparent);
+}
+
+/* ---------- 两栏：等高、等宽 ---------- */
 .dash-grid {
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: 14px;
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
 }
 
 @media (max-width: 900px) {
     .dash-grid {
         grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
     }
 }
 
 .dash-card {
-    padding: 14px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 232px;
+    padding: 14px 16px 8px;
 }
 
 .dash-card-head {
@@ -194,57 +178,53 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--rd-line-soft);
+}
+
+.dash-card-head .nx-section-label {
+    margin-bottom: 0;
 }
 
 .dash-list {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
 }
 
 .dash-item {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 8px 6px;
-    border-radius: 10px;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 40px;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--rd-line-soft);
     text-decoration: none;
     color: inherit;
     transition: background 0.15s ease;
 }
 
+.dash-item:last-child {
+    border-bottom: 0;
+}
+
 .dash-item:hover {
-    background: rgba(127, 127, 127, 0.08);
+    background: rgba(127, 127, 127, 0.06);
 }
 
-.dash-thumb {
-    flex: 0 0 auto;
-    width: 48px;
-    height: 48px;
+.dash-item .nx-icon {
+    width: 1.9rem;
+    height: 1.9rem;
     border-radius: 8px;
-    object-fit: cover;
-    background: var(--rd-accent-soft);
-}
-
-.dash-thumb-text {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--rd-accent);
-}
-
-.dash-item-body {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
 }
 
 .dash-item-title {
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: 14px;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--rd-ink);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -252,22 +232,21 @@
 }
 
 .dash-item-meta {
+    flex: 0 0 auto;
     font-size: 11.5px;
     color: var(--rd-ink-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 手机 ---------- */
 @media (max-width: 767px) {
     .dash {
-        padding-top: 12px;
+        padding-top: 14px;
         gap: 12px;
     }
 
     .dash-day {
-        font-size: 30px;
+        font-size: 28px;
     }
 
     .dash-updated {
@@ -285,16 +264,19 @@
     }
 
     .dash-today {
-        padding: 12px;
-        gap: 12px;
-    }
-
-    .dash-cover {
-        width: 96px;
-        height: 96px;
+        padding: 14px 14px 12px;
     }
 
     .dash-title {
         font-size: 18px;
+    }
+
+    .dash-card {
+        min-height: 0;
+        padding: 12px 12px 6px;
+    }
+
+    .dash-item {
+        min-height: 42px;
     }
 }

@@ -15,11 +15,9 @@
         <div class="page-rule"></div>
     </header>
 
-    <div class="pg-list nx-stagger">
+    <div class="pg-list">
         {% for b in briefings %}
-        <a href="{% url 'pages:detail' b.slug %}" class="nx-card pg-card-row block group nx-enter">
-            {% if b.cover %}<img class="pg-thumb" src="{{ b.cover }}" alt="" loading="lazy">{% endif %}
-            <div class="pg-card-main">
+        <a href="{% url 'pages:detail' b.slug %}" class="nx-card block group nx-enter">
             <div class="pg-meta">
                 <span class="pg-date">{{ b.date|date:"Y-m-d" }}</span>
                 <span class="pg-badge pg-badge-briefing">{{ b.get_kind_display }}</span>
@@ -30,7 +28,6 @@
             {% if b.summary %}
             <div class="nx-card-desc line-clamp-2">{{ b.summary }}</div>
             {% endif %}
-            </div>
         </a>
         {% empty %}
         <p class="nx-empty">还没有简讯</p>
