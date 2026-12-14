@@ -8,14 +8,15 @@ AI 协作规则见 [`AGENTS.md`](AGENTS.md)（权威文档，改 IA/流程必须
 
 ## ✨ 特性
 
-- 🏠 **三项导航** — 首页 · 简讯 · 链接，桌机/手机一致
-- 📰 **简讯** — 小月每日深度简讯归档；阅读页渲染 Markdown，PDF 作为可选附件
-- 📤 **AI 发布通道** — `POST /api/publish/`，支持简讯 / Markdown 页 / 单文件 HTML 小工具 / 附件；同 slug 或同日期覆盖更新
-- 🗂️ **全部发布** — 时间倒序 + 标签筛选；小工具在沙箱 iframe 里全屏渲染
-- 🔍 **站内搜索** — `/search/?q=`，标题/导读/正文关键词
+- 🏠 **首页仪表盘** — 名字 + 日期 + 简讯/内容统计 + 搜索；今日简讯大卡、最近发布、链接两栏；纯文字，不展示配图
+- 📰 **简讯** — 小月每日深度简讯归档，分页 10/页，按月筛选
+- 📤 **AI 发布通道** — `POST /api/publish/`（`GET` 同路径返回契约）：简讯 / Markdown 页 / 单文件 HTML 小工具 / 附件 / 多图；支持草稿与软删除
+- 🗂️ **全部发布** — 时间倒序、分页、标签筛选；小工具在沙箱 iframe 里全屏渲染
+- 🔍 **站内搜索** — `/search/?q=`，命中片段高亮
+- 📡 **RSS** — `/feed.xml`，最近 20 条
 - 🔗 **链接聚合** — 服务器服务、外部链接统一管理，仓库内本地图标
-- 🔒 **PIN 码管理** — 浏览免登录，写入用 `X-Nexus-Key` 或 6 位 PIN
-- 🎨 **深色设计** — 靛蓝强调色、统一设计 token、响应式、PWA
+- 🔒 **PIN / Key** — 浏览免登录，写入用 `X-Nexus-Key` 或 6 位 PIN
+- 🎨 **主题** — 深色默认，可切纸面（`localStorage` 持久化）；响应式、PWA
 
 ## 🛠️ 技术栈
 
@@ -58,14 +59,16 @@ uv run python manage.py runserver
 nexus/
 ├── specs/           # 需求/设计（权威规格，先读这里）
 ├── config/          # Django 项目配置
-├── nexus_core/      # 壳 + 首页「今天」+ PIN + 图标代理
+├── nexus_core/      # 壳 + 首页仪表盘 + PIN + 图标代理
 ├── pages/           # AI 发布：Post/Tag、发布接口、简讯/发布/阅读页/搜索、媒体服务
 ├── links/           # 链接聚合（Link）
 ├── blog/            # 休眠：不进导航
 ├── research/        # 休眠
 ├── monitor/         # agent 脚本，无产品 UI
+├── scripts/         # 运维脚本（备份）
+├── docs/legacy/     # 历史草稿/旧部署文件
 ├── templates/       # 公共模板
-├── static/          # 样式/图标/静态资源
+├── static/          # tokens/tw/components/theme + 页面样式，图标与静态资源
 └── docker-compose.yml
 ```
 

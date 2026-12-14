@@ -67,47 +67,57 @@ lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不�
 - 部署排障：ali1 上若有与仓库同名的未跟踪文件（手工 scp 过脚本/配置），`git pull --ff-only` 会失败并导致 Actions 失败；先删掉未跟踪文件再 rerun workflow
 - 备份：ali1 root cron 每天 **03:15** 跑 `/data/app/nexus/scripts/backup_db.sh`（SQLite online backup，保留 14 份，日志 `backups/backup.log`）
 
-## 信息架构（2026-12-09 起）
+## 信息架构（2026-12-14 起）
 
 一级导航仅：**首页 · 简讯 · 链接**（桌面顶栏 + 移动底栏同序）
 
 | 页面 | 路由 | 模板 |
 |------|------|------|
-| 首页「今天」 | `/` | `nexus_core/home.html` |
-| 简讯列表 | `/briefings/` | `pages/briefing_list.html` |
-| 全部发布 | `/pages/` | `pages/page_list.html` |
-| 搜索 | `/search/?q=` | `pages/search.html` |
+| 首页仪表盘 | `/` | `nexus_core/home.html` |
+| 简讯列表（分页 10/页 + 按月筛选） | `/briefings/` | `pages/briefing_list.html` |
+| 全部发布（分页 12/页 + 标签筛选） | `/pages/` | `pages/page_list.html` |
+| 搜索（命中片段高亮） | `/search/?q=` | `pages/search.html` |
 | 阅读页 | `/p/<slug>/` | `pages/detail.html`（artifact 用 `pages/artifact.html`） |
-| 链接 | `/links/` | `links/list.html` |
-| 发布接口 | `POST /api/publish/` | `pages/api_views.publish` |
+| RSS 订阅 | `/feed.xml` | `pages/feed.xml` |
+| 发布接口 | `GET/POST /api/publish/` | `pages/api_views.publish_endpoint`（GET 返回契约） |
 | 媒体文件 | `/media/<path>` | `pages.views.media_file` |
 
-- 全部发布列表从首页「最新发布」和简讯页进入，不占一级导航。
-- 简讯只有小月推的深度简讯一种；RSS 快资讯日报已于 2026-12-09 整条删除（app、路由、模板、导航、cron、数据）。
-- 首页不再有手动维护的进行中/里程碑：`NowItem`/`Activity` 模型与数据已删，`/status/`、`/other/`、`/now/` 页面已删。
+- 首页不显示任何配图/缩略图，只做文字资讯；图片只在阅读页正文出现。
+- 全部发布从首页「最近发布」和简讯页进入，不占一级导航。
+- 简讯只有小月推的深度简讯一种；RSS 快资讯日报已于 2026-12-09 整条删除。
+- 首页不再有手动维护的进行中/里程碑（`NowItem`/`Activity` 已删，`/status/` `/other/` `/now/` 已删）。
 - **产品面不暴露：** 笔记/阅读（blog）、科研（research）、监控（monitor）。相关 app 休眠。
 
 ## 项目结构
 
 ```text
 nexus/
+├── ROADMAP.md                 # 当前计划（活文档，先读）
 ├── specs/                     # 需求/设计（权威规格）
+├── docs/legacy/               # 历史草稿与旧部署文件（只读参考）
 ├── config/                    # settings / urls
-├── nexus_core/                # 壳 + 首页「今天」+ PIN + 图标代理
-├── pages/                     # AI 发布：Post/Tag、发布接口、简讯/发布/阅读页、媒体服务
+├── nexus_core/                # 壳 + 首页 + PIN + 上下文处理器
+├── pages/                     # Post/Tag、发布接口、列表/阅读/搜索、媒体、clean_media 命令
 ├── links/                     # 入口链接
-├── blog/                      # 休眠，不进导航
-├── research/                  # 休眠
-├── monitor/                   # agent 脚本，无产品 UI
+├── blog/ research/ monitor/   # 休眠/无 UI
+├── scripts/backup_db.sh       # ali1 每日数据库备份
 ├── templates/
 │   ├── base.html
-│   ├── components/navbar.html
-│   ├── nexus_core/            # home
-│   ├── pages/                 # briefing_list, page_list, detail, artifact
+│   ├── components/            # navbar / link_icon / pin_modal / pager
+│   ├── nexus_core/home.html
+│   ├── pages/                 # briefing_list, page_list, detail, artifact, search, feed.xml
 │   └── links/
-├── static/css/base.css        # 设计 token + 全局
-├── static/css/pages.css       # 阅读页排版
-└── specs/2026-12-09-publish-channel.md
+├── static/css/
+│   ├── tokens.css             # 设计 token（颜色/间距/字号阶梯）
+│   ├── tw.css                 # Tailwind 本地构建产物（提交进仓库）
+│   ├── custom.css             # 少量覆盖
+│   ├── base.css               # 壳/导航/列表基础
+│   ├── components.css         # 可复用组件（stat/stagger/skeleton/pager/view-transition）
+│   ├── theme.css              # 深色（默认）/ 纸面 主题
+│   ├── home.css               # 首页仪表盘
+│   ├── pages.css              # 列表/搜索/阅读辅助
+│   └── reading.css            # 阅读页排版
+└── static/js/                 # base.js / theme.js / reading.js
 ```
 
 ## 数据
@@ -119,7 +129,7 @@ nexus/
 - 可选后续：ali1 MySQL 新建库；基线不做
 - 核心表：`Link`、`pages.Post`、`pages.Tag`；表结构可改
 - 发布正文（Markdown / 单文件 HTML）存数据库；附件存 `media/pages/YYYY/MM/`，由 `/media/<path>` 提供（生产 `DEBUG=False` 也能访问）
-- 正文图片必须用绝对 URL 或 `/media/...` 附件地址；**相对路径（如 `images/x.jpg`）站内无法解析**，发布前去掉或改写
+- 正文图片：发布时用 `images` 上传，接口保存到 `media/pages/YYYY/MM/<slug>/` 并把 `images/x.jpg`、`./x.jpg`、`{{image:x}}` 等引用改写为 `/media/...`；外链仍可直接用绝对 URL
 - `rss_*` 残留表已由迁移 `pages/0002_drop_rss_tables` 清理（不可回滚）
 - **链接图标**：`Link.icon_file` 存 `static/icons/links/` 下文件名（如 `github.svg`）；优先本地图标，空则用 `icon` 字符 emoji。新增服务：把图标放进该目录并写 `icon_file`，**不要**运行时外网拉取
 
@@ -195,7 +205,7 @@ uv run python manage.py runserver
 | 导航 | 三项（首页·简讯·链接），改 IA 必须改本文件 + spec |
 | 数据库 | SQLite；正文存库，附件存 `media/` |
 | 笔记 | 无产品入口（Obsidian 为准） |
-| 发布 | `POST /api/publish/`，`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；单文件 ≤20MB，扩展名白名单 pdf/png/jpg/webp/gif/svg/html/md/txt/json |
+| 发布 | `POST /api/publish/`（`GET` 返回契约），`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；支持 `images` 多图、`status=draft`、`deleted=1` 软删；单文件 ≤20MB、单次 ≤24MB |
 | 搜索 | `/search/?q=`，公开可读，`icontains` 匹配标题/导读/正文并高亮片段 |
 | 静态资源 | 版本号自动（static 文件 mtime）；改 CSS/JS 后按需 bump `sw.js` 的 `CACHE_NAME` |
 | 资讯 | RSS 日报线已于 2026-12-09 删除，不再恢复 |
