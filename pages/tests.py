@@ -248,3 +248,33 @@ class PublishImagesTests(TestCase):
         data = resp.json()
         self.assertEqual(data['images'], [])
         self.assertTrue(Post.objects.filter(slug='json-page').exists())
+
+
+class PagingAndFeedTests(TestCase):
+    """list pagination and RSS feed"""
+
+    def setUp(self):
+        from datetime import date, timedelta
+        for i in range(12):
+            Post.objects.create(
+                kind='briefing',
+                slug=f'page-test-{i}',
+                title=f'page test {i}',
+                summary='summary',
+                body_md='body',
+                date=date(2026, 12, 1) + timedelta(days=i),
+            )
+
+    def test_briefing_pagination(self):
+        first = self.client.get('/briefings/')
+        self.assertEqual(first.status_code, 200)
+        self.assertContains(first, 'page=2')
+
+    def test_feed_xml(self):
+        resp = self.client.get('/feed.xml')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('application/rss+xml', resp['Content-Type'])
+        body = resp.content.decode('utf-8')
+        self.assertIn('<rss version="2.0">', body)
+        self.assertIn('page test 11', body)
+        self.assertIn('http://testserver/p/page-test-11/', body)

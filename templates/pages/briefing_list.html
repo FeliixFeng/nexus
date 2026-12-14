@@ -15,7 +15,7 @@
         <div class="page-rule"></div>
     </header>
 
-    <div class="pg-list">
+    <div class="pg-list nx-stagger">
         {% for b in briefings %}
         <a href="{% url 'pages:detail' b.slug %}" class="nx-card pg-card-row block group nx-enter">
             {% if b.cover %}<img class="pg-thumb" src="{{ b.cover }}" alt="" loading="lazy">{% endif %}
@@ -37,6 +37,7 @@
         {% endfor %}
     </div>
 
+    {% include 'components/pager.html' %}
     <p class="pg-foot"><a href="{% url 'pages:page_list' %}">全部发布 →</a></p>
 </div>
 {% endblock %}

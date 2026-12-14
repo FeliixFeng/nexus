@@ -16,9 +16,9 @@
             <span class="dash-sub">{{ today|date:"n 月 · l" }}</span>
         </div>
         <div class="dash-stats">
-            <span>简讯 <b>{{ briefing_count }}</b></span>
-            <span>内容 <b>{{ post_count }}</b></span>
-            {% if last_updated %}<span class="dash-updated">更新于 {{ last_updated|timesince }}前</span>{% endif %}
+            <span class="nx-stat"><b>{{ briefing_count }}</b>简讯</span>
+            <span class="nx-stat"><b>{{ post_count }}</b>内容</span>
+            {% if last_updated %}<span class="nx-stat dash-updated">{{ last_updated|timesince }}前</span>{% endif %}
         </div>
         <form class="dash-search" action="{% url 'pages:search' %}" method="get" role="search">
             <input type="search" name="q" placeholder="搜索" aria-label="搜索">
@@ -51,7 +51,7 @@
                 <h2 class="nx-section-label">最近发布</h2>
                 <a class="view-all" href="{% url 'pages:page_list' %}">全部 →</a>
             </div>
-            <div class="dash-list">
+            <div class="dash-list nx-stagger">
                 {% for post in latest_posts %}
                 <a class="dash-item" href="{% url 'pages:detail' post.slug %}">
                     {% if post.cover %}
@@ -75,7 +75,7 @@
                 <h2 class="nx-section-label">链接</h2>
                 <a class="view-all" href="{% url 'links:link_list' %}">全部 →</a>
             </div>
-            <div class="dash-list">
+            <div class="dash-list nx-stagger">
                 {% for link in all_links %}
                 <a class="dash-item" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">
                     {% include 'components/link_icon.html' with link=link %}

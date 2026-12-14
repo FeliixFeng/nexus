@@ -1,0 +1,111 @@
+/* Nexus components.css — 可复用组件（新增通用组件优先放这里，页面特有样式留在各自 page css） */
+
+/* ---------- 页面切换（渐进增强：Chrome 126+ 生效，其余浏览器直接跳转） ---------- */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.18s;
+}
+
+/* ---------- 统计块 ---------- */
+.nx-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--rd-line);
+    border-radius: 999px;
+    background: var(--rd-paper);
+    font-size: 12px;
+    color: var(--rd-ink-muted);
+}
+
+.nx-stat b {
+    color: var(--rd-ink);
+    font-weight: 600;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 列表入场（stagger） ---------- */
+.nx-stagger > * {
+    opacity: 0;
+    animation: nx-rise 0.28s ease forwards;
+}
+
+.nx-stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.nx-stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.nx-stagger > *:nth-child(3) { animation-delay: 0.08s; }
+.nx-stagger > *:nth-child(4) { animation-delay: 0.11s; }
+.nx-stagger > *:nth-child(5) { animation-delay: 0.14s; }
+.nx-stagger > *:nth-child(6) { animation-delay: 0.17s; }
+.nx-stagger > *:nth-child(7) { animation-delay: 0.2s; }
+.nx-stagger > *:nth-child(n + 8) { animation-delay: 0.22s; }
+
+@keyframes nx-rise {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nx-stagger > * { animation: none; opacity: 1; }
+}
+
+html.nexus-reduced-motion .nx-stagger > * { animation: none; opacity: 1; }
+
+/* ---------- 骨架屏 ---------- */
+.nx-skeleton {
+    display: block;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        rgba(127, 127, 127, 0.09),
+        rgba(127, 127, 127, 0.17),
+        rgba(127, 127, 127, 0.09)
+    );
+    background-size: 200% 100%;
+    animation: nx-shimmer 1.2s linear infinite;
+}
+
+@keyframes nx-shimmer {
+    to { background-position: -200% 0; }
+}
+
+/* ---------- 分页 ---------- */
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--rd-ink-muted);
+}
+
+.pager a {
+    padding: 6px 12px;
+    border: 1px solid var(--rd-line);
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--rd-ink-soft);
+    background: var(--rd-paper);
+}
+
+.pager a:hover {
+    border-color: var(--rd-accent);
+    color: var(--rd-accent);
+}
+
+.pager .disabled {
+    padding: 6px 12px;
+    border: 1px solid var(--rd-line);
+    border-radius: 999px;
+    opacity: 0.4;
+}
+
+.pager .pager-info {
+    font-variant-numeric: tabular-nums;
+}

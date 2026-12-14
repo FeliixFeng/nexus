@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+    <channel>
+        <title>Nexus</title>
+        <link>{{ request.scheme }}://{{ request.get_host }}/</link>
+        <description>AI 发布、人负责看的个人站</description>
+        <language>zh-CN</language>
+        <lastBuildDate>{{ posts.0.published_at|date:"r" }}</lastBuildDate>
+        {% for post in posts %}
+        <item>
+            <title>{{ post.title }}</title>
+            <link>{{ request.scheme }}://{{ request.get_host }}{% url 'pages:detail' post.slug %}</link>
+            <guid isPermaLink="true">{{ request.scheme }}://{{ request.get_host }}{% url 'pages:detail' post.slug %}</guid>
+            <pubDate>{{ post.published_at|date:"r" }}</pubDate>
+            <description>{{ post.summary|default:post.excerpt }}</description>
+        </item>
+        {% endfor %}
+    </channel>
+</rss>

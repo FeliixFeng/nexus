@@ -29,7 +29,7 @@
     </nav>
     {% endif %}
 
-    <div class="pg-list">
+    <div class="pg-list nx-stagger">
         {% for post in posts %}
         <a href="{% url 'pages:detail' post.slug %}" class="nx-card pg-card-row block group nx-enter">
             {% if post.cover %}<img class="pg-thumb" src="{{ post.cover }}" alt="" loading="lazy">{% endif %}
@@ -51,5 +51,6 @@
         <p class="nx-empty">还没有发布内容</p>
         {% endfor %}
     </div>
+    {% include 'components/pager.html' %}
 </div>
 {% endblock %}

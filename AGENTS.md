@@ -64,7 +64,7 @@ lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不�
 - 部署：push main → GitHub Actions（`.github/workflows/deploy.yml`）→ ali1 `git pull --ff-only` + `docker compose up -d --build`
 - 端口：容器只绑 `127.0.0.1:18000`，外网只经 443；不需要额外安全组/端口
 - nginx 上传上限：`client_max_body_size 25m`（2026-12-14 调整，备份在 `/etc/nginx/backups/`）
-- 备份现状：ali1 **没有自动备份**（ROADMAP P3 待补）；需要回滚点就手动 `cp data/db.sqlite3` 一份
+- 备份：ali1 root cron 每天 **03:15** 跑 `/data/app/nexus/scripts/backup_db.sh`（SQLite online backup，保留 14 份，日志 `backups/backup.log`）
 
 ## 信息架构（2026-12-09 起）
 
