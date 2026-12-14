@@ -196,7 +196,7 @@ uv run python manage.py runserver
 | 数据库 | SQLite；正文存库，附件存 `media/` |
 | 笔记 | 无产品入口（Obsidian 为准） |
 | 发布 | `POST /api/publish/`，`X-Nexus-Key` 或 PIN；briefing 按日期 upsert，其余按 slug upsert；单文件 ≤20MB，扩展名白名单 pdf/png/jpg/webp/gif/svg/html/md/txt/json |
-| 搜索 | `/search/?q=`，公开可读，`icontains` 匹配标题/导读/正文 |
+| 搜索 | `/search/?q=`，公开可读，`icontains` 匹配标题/导读/正文并高亮片段 |
 | 静态资源 | 版本号自动（static 文件 mtime）；改 CSS/JS 后按需 bump `sw.js` 的 `CACHE_NAME` |
 | 资讯 | RSS 日报线已于 2026-12-09 删除，不再恢复 |
 | 监控/科研 | 无 UI |

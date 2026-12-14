@@ -21,6 +21,14 @@
 }
 
 /* ---------- 顶部 ---------- */
+.dash-brand {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--rd-ink-muted);
+    padding-left: 2px;
+}
+
 .dash-top {
     display: flex;
     align-items: center;

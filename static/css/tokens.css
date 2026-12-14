@@ -60,3 +60,20 @@
         transparent 100%
     );
 }
+
+
+/* 字号 / 行高阶梯（新组件优先用这些变量） */
+:root {
+    --text-2xs: 11px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-md: 15px;
+    --text-lg: 18px;
+    --text-xl: 22px;
+    --text-2xl: 26px;
+    --text-3xl: 34px;
+    --leading-tight: 1.3;
+    --leading-normal: 1.6;
+    --leading-relaxed: 1.75;
+}
