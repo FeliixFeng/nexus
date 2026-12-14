@@ -14,8 +14,26 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY — all from .env
 SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
-DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
-ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',')
+def _env_bool(name: str, default: bool = False) -> bool:
+    return os.environ.get(name, '').strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+# 默认必须安全：没配 DJANGO_DEBUG 就是 False，不会因为漏配在生产打开调试
+DEBUG = _env_bool('DJANGO_DEBUG', False)
+
+SAFE_HOSTS = ['felixfeng.online', '127.0.0.1', 'localhost']
+
+
+def _allowed_hosts(debug: bool) -> list:
+    # Strip '*' in production; keep it only for local DEBUG (LAN phone testing).
+    raw = os.environ.get('DJANGO_ALLOWED_HOSTS', ','.join(SAFE_HOSTS))
+    hosts = [host.strip() for host in raw.split(',') if host.strip()]
+    if not debug:
+        hosts = [host for host in hosts if host != '*'] or SAFE_HOSTS
+    return hosts or SAFE_HOSTS
+
+
+ALLOWED_HOSTS = _allowed_hosts(DEBUG)
 
 # Application definition
 INSTALLED_APPS = [
@@ -93,6 +111,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+WHITENOISE_MAX_AGE = 31536000 if not DEBUG else 0
 WHITENOISE_USE_FINDERS = True
 
 # Media files

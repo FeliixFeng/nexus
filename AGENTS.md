@@ -64,6 +64,9 @@ lunar 上 RSS 服务（**Nexus 侧已于 2026-12-09 删除 RSS 日报线，不�
 - 部署：push main → GitHub Actions（`.github/workflows/deploy.yml`）→ ali1 `git pull --ff-only` + `docker compose up -d --build`
 - 端口：容器只绑 `127.0.0.1:18000`，外网只经 443；不需要额外安全组/端口
 - nginx 上传上限：`client_max_body_size 25m`（2026-12-14 调整，备份在 `/etc/nginx/backups/`）
+- 生产安全：`data/nexus.env` 必须 `DJANGO_DEBUG=False`；`DJANGO_ALLOWED_HOSTS=felixfeng.online,127.0.0.1`，不要写 `*`（生产环境会自动剔除并回落到安全列表）
+- 错误页：`templates/404.html` / `500.html`，只显示状态与返回首页，不回显路由、堆栈、配置
+- 静态文件：镜像构建时执行 `collectstatic`，whitenoise 从 `STATIC_ROOT` 提供；DEBUG=False 不依赖 runserver
 - 部署排障：ali1 上若有与仓库同名的未跟踪文件（手工 scp 过脚本/配置），`git pull --ff-only` 会失败并导致 Actions 失败；先删掉未跟踪文件再 rerun workflow
 - 备份：ali1 root cron 每天 **03:15** 跑 `/data/app/nexus/scripts/backup_db.sh`（SQLite online backup，保留 14 份，日志 `backups/backup.log`）
 
