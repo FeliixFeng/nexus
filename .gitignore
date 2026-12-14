@@ -44,3 +44,6 @@ docker-compose.override.yml
 
 # Production data (db/media/env, never commit)
 data/
+
+# 截图/QA 产物（不进仓库）
+screenshots-*/

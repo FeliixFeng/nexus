@@ -1,6 +1,7 @@
 # AGENTS.md — Nexus 项目指南
 
 > 本文件供 AI 阅读。本项目 AI 全权管理；**只用主工作区** `~/code/project/nexus`，不使用 git worktree。  
+> **当前计划见 `ROADMAP.md`（活文档，随时可改）**；本文件只管规则与流程。  
 > 当前权威规格见 `specs/2026-12-09-publish-channel.md`（AI 发布通道 + 「今天」首页）。
 
 ## 项目简介

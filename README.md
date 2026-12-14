@@ -69,7 +69,8 @@ nexus/
 └── docker-compose.yml
 ```
 
-> `PLAN.md` 为早期规划草稿，**已被 `specs/` 取代**，仅作历史参考。
+> `docs/legacy/PLAN.md` 为早期规划草稿，**已被 `specs/` 取代**，仅作历史参考。
+> 当前计划见 [`ROADMAP.md`](ROADMAP.md)。
 
 ## 🔐 权限
 

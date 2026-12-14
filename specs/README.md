@@ -1,7 +1,7 @@
 # Specs — 需求与设计（权威）
 
 > 本目录是 Nexus 的**唯一权威规格来源**。改功能前先读这里；改 IA 必须同步更新 `AGENTS.md`。  
-> 根目录 `README.md` 是现状速览，`PLAN.md` 是已失效的历史草稿。
+> 根目录 `README.md` 是现状速览，`ROADMAP.md` 是当前计划（活文档），`docs/legacy/PLAN.md` 是已失效的历史草稿。
 
 ## 索引
 
