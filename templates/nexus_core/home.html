@@ -4,8 +4,8 @@
 {% block title %}Nexus · FelixFeng{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/home.css' %}?v=21">
-<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v={{ ASSET_VERSION }}">
+<link rel="stylesheet" href="{% static 'css/pages.css' %}?v={{ ASSET_VERSION }}">
 {% endblock %}
 
 {% block content %}
@@ -99,5 +99,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/home.js' %}?v=8"></script>
+<script src="{% static 'js/home.js' %}?v={{ ASSET_VERSION }}"></script>
 {% endblock %}

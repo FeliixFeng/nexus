@@ -59,6 +59,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'nexus_core.context_processors.pin_context',
+                'nexus_core.context_processors.asset_version',
             ],
         },
     },
@@ -97,6 +98,22 @@ WHITENOISE_USE_FINDERS = True
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+def _asset_version() -> str:
+    """静态资源版本号：取 static/css、static/js 的最新 mtime，改文件即自动失效缓存。"""
+    newest = 0
+    for folder in ('static/css', 'static/js'):
+        target = BASE_DIR / folder
+        if not target.is_dir():
+            continue
+        for path in target.iterdir():
+            if path.is_file():
+                newest = max(newest, int(path.stat().st_mtime))
+    return str(newest or 1)
+
+
+ASSET_VERSION = os.environ.get('ASSET_VERSION') or _asset_version()
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

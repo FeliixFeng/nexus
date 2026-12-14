@@ -134,7 +134,14 @@ nexus/
 - 全站主题：`static/css/theme.css` + `static/js/theme.js`，深色为默认、可切纸面（浅色）；导航栏/移动顶栏的圆形图标按钮切换，`localStorage: nexus_reading_theme`，`base.html` 首屏前应用避免闪烁。新增页面只需用既有 token/组件，纸面样式会自动覆盖
 - 阅读页（`/p/<slug>/`）：`static/css/reading.css` + `reading.js`；正文宽 740px；目录/导读卡片/徽标/表格卡片化/来源脚注为渐进增强，**不写数据库正文**，不动发布接口
 - 个性化：`localStorage` 键 `nexus_quote_off`、`nexus_reduced_motion`、`nexus_reading_theme`
-- **改 `static/` 下任何 CSS/JS 后必须 bump 模板里的 `?v=`**（`?v=2` → `?v=3`）：手机浏览器会长期缓存旧文件，曾出现新 HTML + 旧 CSS 导致底部图标失去尺寸撑满屏幕；同时把 `static/sw.js` 的 `CACHE_NAME` 加一
+- 资源版本自动生成：`settings.ASSET_VERSION` 取 `static/css`、`static/js` 的最新 mtime，模板统一写 `?v={{ ASSET_VERSION }}`，**不要手写版本号**
+- 改 CSS/JS 后如需强制刷新 Service Worker，把 `static/sw.js` 的 `CACHE_NAME` 加一
+- 样式加载顺序：`tokens.css → tw.css（Tailwind 产物）→ custom.css → base.css → theme.css → 页面 css`
+- Tailwind 本地构建（产物提交进仓库，部署无需 node）：
+
+`~bash
+npx -y tailwindcss@3.4.17 -c tailwind.config.js -i static/css/tw-input.css -o static/css/tw.css --minify
+`~
 
 ## 开发范式
 

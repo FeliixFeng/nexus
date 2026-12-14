@@ -32,9 +32,10 @@ AI 往里发，人打开看。**不是日报专用站**：简讯只是最常打�
 - [x] 删除 `monitor_views.py` / `monitor.html`（保留 `monitor/monitor_agent.py` 脚本）
 - [x] `screenshots-redesign/` 移出仓库 + `.gitignore`
 - [x] `PLAN.md` / `nexus.service` / `start_nexus.sh` / 旧 `Dockerfile` 归档到 `docs/legacy/`
-- [ ] CSS 分层：`tokens → base → components → page`（现 5 个文件 2368 行，颜色/卡片规则重复）
-- [ ] Tailwind 本地构建（现 CDN 同步阻塞、断网白屏）
-- [ ] 资源版本号集中（现手写 `?v=`，容易漏 bump）
+- [x] tokens 抽成 `tokens.css`（base.css 里的 :root 已迁出）
+- [ ] components 层拆分（base.css 卡片/列表混排，颜色规则与 theme.css 仍有重复）
+- [x] Tailwind 本地构建（`static/css/tw.css` 23.5KB，移除 CDN 与内联配置）
+- [x] 资源版本号自动生成（`settings.ASSET_VERSION` = static 文件 mtime）
 - [ ] Playwright 截图回归（390/834/1280 × 深色/纸面）进 CI
 - [ ] `AGENTS.md` 部署拓扑对齐（文档写 ivory，实际部署 ali1）
 
@@ -70,3 +71,4 @@ AI 往里发，人打开看。**不是日报专用站**：简讯只是最常打�
 ## 变更记录
 
 - 2026-12-14 建立；确定方向 B；P0 开工（删 rss/monitor 死代码，归档旧文件与旧截图）
+- 2026-12-14 P0 第二批：Tailwind 本地构建、资源版本自动化、tokens 分层

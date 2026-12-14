@@ -47,3 +47,7 @@ data/
 
 # 截图/QA 产物（不进仓库）
 screenshots-*/
+
+# Node（仅本地构建 Tailwind 用）
+node_modules/
+package-lock.json

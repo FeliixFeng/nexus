@@ -1,0 +1,4 @@
+/* Tailwind 输入文件：构建产物 static/css/tw.css 提交进仓库，部署无需 node */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
